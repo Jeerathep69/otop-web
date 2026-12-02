@@ -69,9 +69,11 @@
               <input type="text" id="pCommunity" class="form-control" required placeholder="เช่น กลุ่มแม่บ้าน อ.แม่จัน">
             </div>
             <div class="mb-2">
-              <label class="form-label">ลิงก์รูปภาพ (URL)</label>
-              <input type="url" id="pImage" class="form-control" placeholder="https://...">
-              <small class="text-muted">เว้นว่างได้ ระบบจะใส่รูปตัวอย่างให้อัตโนมัติ</small>
+              <label class="form-label">รูปภาพ</label>
+              <input type="file" id="pImageFile" class="form-control" accept="image/*">
+              <input type="hidden" id="pImage">
+              <img id="imgPreview" src="" class="img-thumbnail mt-2 d-none" style="max-height: 120px;">
+              <small class="text-muted d-block">เลือกไฟล์รูปภาพจากในเครื่อง (เว้นว่างได้)</small>
             </div>
             <div class="mb-3">
               <label class="form-label">รายละเอียดสินค้า</label>
@@ -161,6 +163,20 @@
       `).join("");
     }
 
+    // แปลงไฟล์รูปที่เลือกจากเครื่องเป็น Base64 และแสดงตัวอย่างรูป
+    document.getElementById("pImageFile").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        document.getElementById("pImage").value = event.target.result;
+        const preview = document.getElementById("imgPreview");
+        preview.src = event.target.result;
+        preview.classList.remove("d-none");
+      };
+      reader.readAsDataURL(file);
+    });
+
     document.getElementById("productForm").addEventListener("submit", function(e) {
       e.preventDefault();
       const products = getProducts();
@@ -202,6 +218,10 @@
       document.getElementById("pImage").value = product.image;
       document.getElementById("pDesc").value = product.description;
 
+      const preview = document.getElementById("imgPreview");
+      preview.src = product.image;
+      preview.classList.remove("d-none");
+
       document.getElementById("formTitle").textContent = "✏️ แก้ไขข้อมูลสินค้า";
       document.getElementById("saveBtn").textContent = "อัปเดตสินค้า";
       document.getElementById("cancelEditBtn").classList.remove("d-none");
@@ -210,6 +230,8 @@
     function resetForm() {
       document.getElementById("productForm").reset();
       document.getElementById("editId").value = "";
+      document.getElementById("pImage").value = "";
+      document.getElementById("imgPreview").classList.add("d-none");
       document.getElementById("formTitle").textContent = "➕ เพิ่มสินค้าใหม่";
       document.getElementById("saveBtn").textContent = "บันทึกสินค้า";
       document.getElementById("cancelEditBtn").classList.add("d-none");
