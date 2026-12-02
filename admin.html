@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบหลังบ้าน - จัดการสินค้า OTOP</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f4f6f9; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-warning" href="index.html">⚙️ ระบบหลังบ้าน OTOP</a>
+      <div class="d-flex gap-2">
+        <a href="index.html" class="btn btn-outline-light btn-sm">ดูหน้าร้าน</a>
+        <button id="logoutBtn" class="btn btn-danger btn-sm d-none" onclick="logout()">ออกจากระบบ</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- หน้า Login แอดมิน -->
+  <div class="container my-5" id="loginSection" style="max-width: 420px;">
+    <div class="card border-0 shadow-sm p-4">
+      <h4 class="fw-bold text-center mb-3">เข้าสู่ระบบผู้ดูแล</h4>
+      <p class="text-muted text-center small mb-4">กรอกรหัสผ่านเพื่อจัดการสินค้า OTOP (รหัสเริ่มต้น: <code>admin1234</code>)</p>
+      <form id="loginForm">
+        <div class="mb-3">
+          <label class="form-label">รหัสผ่าน</label>
+          <input type="password" id="adminPass" class="form-control" required placeholder="กรอกรหัสผ่าน...">
+        </div>
+        <button type="submit" class="btn btn-dark w-100 fw-semibold">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- หน้าจัดการสินค้า (แสดงเมื่อ Login แล้ว) -->
+  <main class="container my-5 d-none" id="adminPanel">
+    <div class="row g-4">
+      <!-- ฟอร์มเพิ่ม/แก้ไขสินค้า -->
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm p-4">
+          <h5 class="fw-bold mb-3" id="formTitle">➕ เพิ่มสินค้าใหม่</h5>
+          <form id="productForm">
+            <input type="hidden" id="editId">
+            <div class="mb-2">
+              <label class="form-label">ชื่อสินค้า</label>
+              <input type="text" id="pName" class="form-control" required placeholder="เช่น กระเป๋าสานผักตบชวา">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">หมวดหมู่</label>
+              <select id="pCategory" class="form-select">
+                <option value="ผ้าและเครื่องแต่งกาย">ผ้าและเครื่องแต่งกาย</option>
+                <option value="อาหาร">อาหาร</option>
+                <option value="เครื่องดื่ม">เครื่องดื่ม</option>
+                <option value="ของใช้และของตกแต่ง">ของใช้และของตกแต่ง</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label">ราคา (บาท)</label>
+              <input type="number" id="pPrice" class="form-control" required min="1" placeholder="เช่น 250">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">กลุ่มผู้ผลิต / ชุมชน</label>
+              <input type="text" id="pCommunity" class="form-control" required placeholder="เช่น กลุ่มแม่บ้าน อ.แม่จัน">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">ลิงก์รูปภาพ (URL)</label>
+              <input type="url" id="pImage" class="form-control" placeholder="https://...">
+              <small class="text-muted">เว้นว่างได้ ระบบจะใส่รูปตัวอย่างให้อัตโนมัติ</small>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">รายละเอียดสินค้า</label>
+              <textarea id="pDesc" class="form-control" rows="3" required placeholder="บรรยายจุดเด่นของสินค้า..."></textarea>
+            </div>
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-success fw-bold" id="saveBtn">บันทึกสินค้า</button>
+              <button type="button" class="btn btn-secondary d-none" id="cancelEditBtn" onclick="resetForm()">ยกเลิกการแก้ไข</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ตารางรายการสินค้า -->
+      <div class="col-lg-8">
+        <div class="card border-0 shadow-sm p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">📦 รายการสินค้าทั้งหมดในระบบ</h5>
+            <button class="btn btn-outline-secondary btn-sm" onclick="resetDefaultData()">รีเซ็ตข้อมูลตัวอย่าง</button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>รูป</th>
+                  <th>ชื่อสินค้า</th>
+                  <th>หมวดหมู่</th>
+                  <th>ราคา</th>
+                  <th class="text-end">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="adminProductTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const loginSection = document.getElementById("loginSection");
+    const adminPanel = document.getElementById("adminPanel");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function checkAuth() {
+      if (sessionStorage.getItem("otop_admin") === "true") {
+        loginSection.classList.add("d-none");
+        adminPanel.classList.remove("d-none");
+        logoutBtn.classList.remove("d-none");
+        renderAdminTable();
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      if (document.getElementById("adminPass").value === "admin1234") {
+        sessionStorage.setItem("otop_admin", "true");
+        checkAuth();
+      } else {
+        alert("รหัสผ่านไม่ถูกต้อง!");
+      }
+    });
+
+    function logout() {
+      sessionStorage.removeItem("otop_admin");
+      location.reload();
+    }
+
+    function renderAdminTable() {
+      const products = getProducts();
+      const tbody = document.getElementById("adminProductTable");
+      tbody.innerHTML = products.map(p => `
+        <tr>
+          <td><img src="${p.image}" width="50" height="50" class="rounded object-fit-cover" onerror="this.src='https://placehold.co/100x100?text=OTOP'"></td>
+          <td>
+            <div class="fw-semibold">${p.name}</div>
+            <small class="text-muted">${p.community}</small>
+          </td>
+          <td><span class="badge bg-secondary">${p.category}</span></td>
+          <td class="fw-bold text-success">฿${Number(p.price).toLocaleString()}</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-warning btn-sm" onclick="editProduct(${p.id})">แก้ไข</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">ลบ</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    document.getElementById("productForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const products = getProducts();
+      const editId = document.getElementById("editId").value;
+      const imageVal = document.getElementById("pImage").value.trim() || "https://placehold.co/600x400?text=OTOP+Product";
+
+      const productData = {
+        id: editId ? Number(editId) : Date.now(),
+        name: document.getElementById("pName").value.trim(),
+        category: document.getElementById("pCategory").value,
+        price: Number(document.getElementById("pPrice").value),
+        community: document.getElementById("pCommunity").value.trim(),
+        image: imageVal,
+        description: document.getElementById("pDesc").value.trim(),
+        reviews: []
+      };
+
+      if (editId) {
+        const index = products.findIndex(p => p.id === Number(editId));
+        productData.reviews = products[index].reviews || [];
+        products[index] = productData;
+      } else {
+        products.push(productData);
+      }
+
+      saveProducts(products);
+      resetForm();
+      renderAdminTable();
+    });
+
+    function editProduct(id) {
+      const product = getProducts().find(p => p.id === id);
+      if (!product) return;
+      document.getElementById("editId").value = product.id;
+      document.getElementById("pName").value = product.name;
+      document.getElementById("pCategory").value = product.category;
+      document.getElementById("pPrice").value = product.price;
+      document.getElementById("pCommunity").value = product.community;
+      document.getElementById("pImage").value = product.image;
+      document.getElementById("pDesc").value = product.description;
+
+      document.getElementById("formTitle").textContent = "✏️ แก้ไขข้อมูลสินค้า";
+      document.getElementById("saveBtn").textContent = "อัปเดตสินค้า";
+      document.getElementById("cancelEditBtn").classList.remove("d-none");
+    }
+
+    function resetForm() {
+      document.getElementById("productForm").reset();
+      document.getElementById("editId").value = "";
+      document.getElementById("formTitle").textContent = "➕ เพิ่มสินค้าใหม่";
+      document.getElementById("saveBtn").textContent = "บันทึกสินค้า";
+      document.getElementById("cancelEditBtn").classList.add("d-none");
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("ต้องการลบสินค้านี้ใช่หรือไม่?")) return;
+      const filtered = getProducts().filter(p => p.id !== id);
+      saveProducts(filtered);
+      renderAdminTable();
+    }
+
+    function resetDefaultData() {
+      if (!confirm("ต้องการคืนค่าสินค้าตัวอย่างเริ่มต้นทั้งหมดใช่หรือไม่?")) return;
+      localStorage.removeItem("otop_products");
+      renderAdminTable();
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>
