@@ -13,16 +13,24 @@
 <body>
 
   <!-- Navbar -->
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
     <div class="container">
       <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
-      <a href="index.html" class="btn btn-outline-light btn-sm">← กลับหน้าหลัก</a>
+      <div class="d-flex gap-2 align-items-center">
+        <a href="cart.html" class="btn btn-outline-warning btn-sm position-relative">
+          🛒 ตะกร้าสินค้า
+          <span id="cartBadge" class="badge rounded-pill bg-danger ms-1" style="display:none;">0</span>
+        </a>
+        <div id="userAuthSlot"></div>
+        <a href="index.html" class="btn btn-outline-light btn-sm">← กลับหน้าร้าน</a>
+      </div>
     </div>
   </nav>
 
   <!-- Product Detail -->
   <main class="container my-5" id="detailContainer"></main>
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
   <script>
     const params = new URLSearchParams(window.location.search);
@@ -37,6 +45,9 @@
         container.innerHTML = `<div class="alert alert-danger text-center">ไม่พบข้อมูลสินค้านี้ <a href="index.html">กลับหน้าหลัก</a></div>`;
         return;
       }
+
+      const isOutOfStock = product.stock <= 0;
+      const currentUser = getCurrentUser();
 
       const reviewsHtml = product.reviews && product.reviews.length > 0
         ? product.reviews.map(r => `
@@ -54,16 +65,31 @@
         <div class="card border-0 shadow-sm p-4 mb-5">
           <div class="row g-4 align-items-center">
             <div class="col-md-5">
-              <img src="${product.image}" class="img-fluid rounded" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=OTOP+Product'">
+              <img src="${product.image}" class="img-fluid rounded w-100" style="max-height: 400px; object-fit: cover;" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=OTOP+Product'">
             </div>
             <div class="col-md-7">
-              <span class="badge bg-success mb-2">${product.category}</span>
+              <div class="d-flex gap-2 mb-2">
+                <span class="badge bg-success">${product.category}</span>
+                <span class="badge ${isOutOfStock ? 'bg-danger' : 'bg-secondary'}">
+                  ${isOutOfStock ? 'สินค้าหมด' : `คงเหลือ ${product.stock} ชิ้น`}
+                </span>
+              </div>
               <h2 class="fw-bold">${product.name}</h2>
-              <p class="text-muted">📍 แหล่งผลิต: ${product.community}</p>
+              <p class="text-muted mb-1">📍 แหล่งผลิต: ${product.community}</p>
               <p class="text-warning fw-semibold">${getAverageRating(product.reviews)}</p>
               <h3 class="text-success fw-bold my-3">฿${Number(product.price).toLocaleString()}</h3>
-              <p class="lead fs-6 text-secondary">${product.description}</p>
-              <button class="btn btn-success btn-lg mt-2" onclick="alert('ติดต่อสั่งซื้อโดยตรงได้ที่: ${product.community}')">📞 ติดต่อสั่งซื้อสินค้าชุมชน</button>
+              <p class="lead fs-6 text-secondary mb-4">${product.description}</p>
+              
+              <div class="d-flex align-items-center gap-3">
+                <div style="width: 110px;">
+                  <input type="number" id="buyQty" class="form-control form-control-lg text-center" value="1" min="1" max="${product.stock}" ${isOutOfStock ? 'disabled' : ''}>
+                </div>
+                <button class="btn ${isOutOfStock ? 'btn-secondary' : 'btn-success'} btn-lg px-4 fw-semibold"
+                  ${isOutOfStock ? 'disabled' : ''}
+                  onclick="addToCart(${product.id}, Number(document.getElementById('buyQty').value))">
+                  ${isOutOfStock ? 'สินค้าหมดชั่วคราว' : '🛒 หยิบใส่ตะกร้าสินค้า'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -82,7 +108,7 @@
               <form id="reviewForm">
                 <div class="mb-3">
                   <label class="form-label">ชื่อของคุณ</label>
-                  <input type="text" id="reviewerName" class="form-control" required placeholder="เช่น คุณสมหญิง">
+                  <input type="text" id="reviewerName" class="form-control" required value="${currentUser ? currentUser.name : ''}" placeholder="เช่น คุณสมหญิง">
                 </div>
                 <div class="mb-3">
                   <label class="form-label">คะแนนความพึงพอใจ</label>

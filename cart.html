@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ตะกร้าสินค้าและการสั่งซื้อ - OTOP ชุมชน</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f8f9fa; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
+      <div class="d-flex gap-2 align-items-center">
+        <div id="userAuthSlot"></div>
+        <a href="index.html" class="btn btn-outline-light btn-sm">← เลือกซื้อสินค้าต่อ</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <!-- แถบสลับหน้า ตะกร้าสินค้า / ติดตามสถานะ -->
+    <ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm" id="mainTabs">
+      <li class="nav-item">
+        <button class="nav-link active fw-semibold" id="tab-cart-btn" onclick="switchTab('cart')">🛒 ตะกร้าสินค้าและสั่งซื้อ</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold" id="tab-track-btn" onclick="switchTab('track')">🚚 ติดตามสถานะคำสั่งซื้อ</button>
+      </li>
+    </ul>
+
+    <!-- ส่วนที่ 1: ตะกร้าสินค้า & ฟอร์มสั่งซื้อ -->
+    <div id="section-cart" class="row g-4">
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm p-4">
+          <h4 class="fw-bold mb-3">รายการสินค้าในตะกร้า</h4>
+          <div id="cartItemsContainer"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card border-0 shadow-sm p-4">
+          <h4 class="fw-bold mb-3">ข้อมูลจัดส่งและชำระเงิน</h4>
+          <form id="checkoutForm">
+            <div class="mb-2">
+              <label class="form-label">ชื่อ-นามสกุล ผู้รับ</label>
+              <input type="text" id="custName" class="form-control" required placeholder="กรอกชื่อ-นามสกุล">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">เบอร์โทรศัพท์ติดต่อ</label>
+              <input type="tel" id="custPhone" class="form-control" required placeholder="เช่น 0812345678">
+            </div>
+            <div class="mb-2">
+              <label class="form-label">ที่อยู่จัดส่ง</label>
+              <textarea id="custAddress" class="form-control" rows="2" required placeholder="บ้านเลขที่ ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">ช่องทางการชำระเงิน</label>
+              <select id="paymentMethod" class="form-select" onchange="togglePaymentInfo()">
+                <option value="เก็บเงินปลายทาง (COD)">เก็บเงินปลายทาง (COD)</option>
+                <option value="โอนเงินผ่านพร้อมเพย์ / ธนาคาร">โอนเงินผ่านพร้อมเพย์ / ธนาคาร</option>
+              </select>
+              <div id="promptpayBox" class="alert alert-info mt-2 small d-none">
+                <strong>บัญชีวิสาหกิจชุมชน OTOP:</strong><br>
+                พร้อมเพย์: <code>099-999-9999</code> (ชื่อบัญชี: กลุ่มวิสาหกิจชุมชน OTOP)<br>
+                *กรุณาเก็บสลิปไว้แจ้งเจ้าหน้าที่เมื่อจัดส่ง
+              </div>
+            </div>
+
+            <div class="border-top pt-3 mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span>ค่าสินค้า:</span>
+                <span id="subtotalText">฿0</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>ค่าจัดส่ง:</span>
+                <span id="shippingText">฿50</span>
+              </div>
+              <div class="d-flex justify-content-between fs-5 fw-bold text-success">
+                <span>ยอดชำระสุทธิ:</span>
+                <span id="grandTotalText">฿0</span>
+              </div>
+            </div>
+
+            <button type="submit" id="confirmOrderBtn" class="btn btn-success btn-lg w-100 fw-bold">ยืนยันการสั่งซื้อสินค้า</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ส่วนที่ 2: ติดตามสถานะคำสั่งซื้อ -->
+    <div id="section-track" class="d-none">
+      <div class="card border-0 shadow-sm p-4 mb-4" style="max-width: 600px; margin: 0 auto;">
+        <h4 class="fw-bold mb-3 text-center">🔍 ค้นหาคำสั่งซื้อของคุณ</h4>
+        <div class="input-group">
+          <input type="text" id="trackInput" class="form-control form-control-lg" placeholder="กรอกรหัสออเดอร์ (ORD-...) หรือ เบอร์โทรศัพท์">
+          <button class="btn btn-dark px-4" onclick="searchOrders()">ค้นหา</button>
+        </div>
+      </div>
+      <div id="trackResults" style="max-width: 800px; margin: 0 auto;"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function switchTab(tab) {
+      document.getElementById("section-cart").classList.toggle("d-none", tab !== "cart");
+      document.getElementById("section-track").classList.toggle("d-none", tab !== "track");
+      document.getElementById("tab-cart-btn").classList.toggle("active", tab === "cart");
+      document.getElementById("tab-track-btn").classList.toggle("active", tab === "track");
+      if (tab === "track") searchOrders();
+    }
+
+    function togglePaymentInfo() {
+      const method = document.getElementById("paymentMethod").value;
+      document.getElementById("promptpayBox").classList.toggle("d-none", method !== "โอนเงินผ่านพร้อมเพย์ / ธนาคาร");
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const products = getProducts();
+      const container = document.getElementById("cartItemsContainer");
+      const btn = document.getElementById("confirmOrderBtn");
+
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-5 text-muted"><h5>ยังไม่มีสินค้าในตะกร้า</h5><a href="index.html" class="btn btn-outline-success mt-2">ไปเลือกซื้อสินค้า</a></div>`;
+        document.getElementById("subtotalText").textContent = "฿0";
+        document.getElementById("shippingText").textContent = "฿0";
+        document.getElementById("grandTotalText").textContent = "฿0";
+        btn.disabled = true;
+        return;
+      }
+
+      btn.disabled = false;
+      let subtotal = 0;
+
+      container.innerHTML = cart.map(item => {
+        const product = products.find(p => p.id === item.productId);
+        if (!product) return "";
+        const itemTotal = product.price * item.qty;
+        subtotal += itemTotal;
+
+        return `
+          <div class="d-flex align-items-center justify-content-between border-bottom py-3">
+            <div class="d-flex align-items-center gap-3">
+              <img src="${product.image}" width="64" height="64" class="rounded object-fit-cover" onerror="this.src='https://placehold.co/100x100?text=OTOP'">
+              <div>
+                <h6 class="fw-bold mb-0">${product.name}</h6>
+                <small class="text-muted">฿${product.price.toLocaleString()} / ชิ้น</small>
+              </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn btn-outline-secondary btn-sm" onclick="changeQty(${product.id}, -1)">-</button>
+              <span class="fw-bold px-2">${item.qty}</span>
+              <button class="btn btn-outline-secondary btn-sm" onclick="changeQty(${product.id}, 1)">+</button>
+              <span class="fw-bold text-success ms-3" style="min-width: 80px; text-align:right;">฿${itemTotal.toLocaleString()}</span>
+              <button class="btn btn-link text-danger btn-sm" onclick="removeItem(${product.id})">ลบ</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const shipping = subtotal >= 1000 ? 0 : 50;
+      document.getElementById("subtotalText").textContent = `฿${subtotal.toLocaleString()}`;
+      document.getElementById("shippingText").textContent = shipping === 0 ? "ฟรี (ครบ ฿1,000)" : `฿${shipping}`;
+      document.getElementById("grandTotalText").textContent = `฿${(subtotal + shipping).toLocaleString()}`;
+    }
+
+    function changeQty(productId, delta) {
+      const cart = getCart();
+      const products = getProducts();
+      const product = products.find(p => p.id === productId);
+      const item = cart.find(i => i.productId === productId);
+      if (!item || !product) return;
+
+      if (item.qty + delta > product.stock) {
+        alert(`สินค้าคงเหลือสูงสุด ${product.stock} ชิ้น`);
+        return;
+      }
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        removeItem(productId);
+      } else {
+        saveCart(cart);
+        renderCart();
+      }
+    }
+
+    function removeItem(productId) {
+      const cart = getCart().filter(i => i.productId !== productId);
+      saveCart(cart);
+      renderCart();
+    }
+
+    document.getElementById("checkoutForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const cart = getCart();
+      if (cart.length === 0) return;
+
+      const products = getProducts();
+      let subtotal = 0;
+      const orderItems = [];
+
+      for (const item of cart) {
+        const prod = products.find(p => p.id === item.productId);
+        if (!prod || prod.stock < item.qty) {
+          alert(`ขออภัย สินค้า "${prod ? prod.name : ''}" มีสต็อกไม่เพียงพอ`);
+          return;
+        }
+        prod.stock -= item.qty;
+        subtotal += prod.price * item.qty;
+        orderItems.push({
+          productId: prod.id,
+          name: prod.name,
+          price: prod.price,
+          qty: item.qty
+        });
+      }
+
+      const shipping = subtotal >= 1000 ? 0 : 50;
+      const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+
+      const newOrder = {
+        orderId,
+        date: new Date().toLocaleString("th-TH"),
+        customerName: document.getElementById("custName").value.trim(),
+        customerPhone: document.getElementById("custPhone").value.trim(),
+        customerAddress: document.getElementById("custAddress").value.trim(),
+        paymentMethod: document.getElementById("paymentMethod").value,
+        items: orderItems,
+        total: subtotal + shipping,
+        status: "รอดำเนินการ"
+      };
+
+      saveProducts(products);
+      const orders = getOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      saveCart([]);
+
+      alert(`สั่งซื้อสำเร็จ! รหัสคำสั่งซื้อของคุณคือ ${orderId}`);
+      document.getElementById("trackInput").value = orderId;
+      switchTab("track");
+    });
+
+    function searchOrders() {
+      const keyword = document.getElementById("trackInput").value.trim().toLowerCase();
+      const orders = getOrders();
+      const container = document.getElementById("trackResults");
+
+      const matched = keyword
+        ? orders.filter(o => o.orderId.toLowerCase().includes(keyword) || o.customerPhone.includes(keyword))
+        : orders.slice(0, 5);
+
+      if (matched.length === 0) {
+        container.innerHTML = `<div class="alert alert-warning text-center">ไม่พบข้อมูลคำสั่งซื้อที่ค้นหา</div>`;
+        return;
+      }
+
+      const badgeColor = {
+        "รอดำเนินการ": "bg-warning text-dark",
+        "กำลังจัดส่ง": "bg-info text-dark",
+        "จัดส่งสำเร็จ": "bg-success",
+        "ยกเลิก": "bg-danger"
+      };
+
+      container.innerHTML = matched.map(o => `
+        <div class="card border-0 shadow-sm p-4 mb-3">
+          <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+            <div>
+              <span class="fw-bold fs-5 text-primary">${o.orderId}</span>
+              <small class="text-muted d-block">วันที่สั่งซื้อ: ${o.date}</small>
+            </div>
+            <span class="badge ${badgeColor[o.status] || 'bg-secondary'} fs-6">${o.status}</span>
+          </div>
+          <p class="mb-1"><strong>ผู้รับ:</strong> ${o.customerName} (${o.customerPhone})</p>
+          <p class="mb-2"><strong>ที่อยู่:</strong> ${o.customerAddress}</p>
+          <div class="bg-light p-3 rounded mb-2">
+            ${o.items.map(i => `<div class="d-flex justify-content-between small"><span>${i.name} x ${i.qty}</span><span>฿${(i.price * i.qty).toLocaleString()}</span></div>`).join("")}
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="small text-muted">ชำระเงิน: ${o.paymentMethod}</span>
+            <span class="fw-bold fs-5 text-success">ยอดสุทธิ: ฿${o.total.toLocaleString()}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // เติมข้อมูลสมาชิกที่ล็อกอินอยู่ลงในฟอร์มสั่งซื้ออัตโนมัติ
+    const currentUser = getCurrentUser();
+    if (currentUser) {
+      document.getElementById("custName").value = currentUser.name;
+      document.getElementById("custPhone").value = currentUser.phone;
+      document.getElementById("custAddress").value = currentUser.address;
+      document.getElementById("trackInput").value = currentUser.phone;
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("tab") === "track") {
+      switchTab("track");
+    } else {
+      renderCart();
+    }
+  </script>
+</body>
+</html>

@@ -1,10 +1,11 @@
-// ข้อมูลสินค้า OTOP เริ่มต้น (สามารถเพิ่ม/ลบ/แก้ไขได้จริงผ่านหน้า admin.html)
+// ข้อมูลสินค้าเริ่มต้น (พร้อมจำนวนสต็อก)
 const defaultProducts = [
   {
     id: 1,
     name: "ผ้าทอไทลื้อบ้านศรีดอนชัย",
     category: "ผ้าและเครื่องแต่งกาย",
     price: 1200,
+    stock: 15,
     community: "กลุ่มทอผ้าไทลื้อ อ.เชียงของ จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80",
     description: "ผ้าทอมือลวดลายโบราณเอกลักษณ์ชาวไทลื้อ ทอด้วยฝ้ายย้อมสีธรรมชาติ เนื้อผ้านุ่ม ระบายอากาศได้ดี เหมาะสำหรับตัดชุดพื้นเมืองหรือเป็นของฝากทรงคุณค่า",
@@ -18,6 +19,7 @@ const defaultProducts = [
     name: "ชาอู่หลงก้านอ่อนดอยแม่สลอง",
     category: "เครื่องดื่ม",
     price: 350,
+    stock: 30,
     community: "วิสาหกิจชุมชนชาดอยแม่สลอง อ.แม่ฟ้าหลวง จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=800&q=80",
     description: "ยอดใบชาอู่หลงก้านอ่อนคัดพิเศษจากยอดดอยแม่สลอง ผ่านกระบวนการคั่วอย่างพิถีพิถัน ให้กลิ่นหอมดอกไม้ธรรมชาติ รสชาติชุ่มคอ",
@@ -30,6 +32,7 @@ const defaultProducts = [
     name: "เครื่องปั้นดินเผาเวียงกาหลง",
     category: "ของใช้และของตกแต่ง",
     price: 590,
+    stock: 8,
     community: "กลุ่มหัตถกรรมเครื่องเคลือบเวียงกาหลง อ.เวียงป่าเป้า จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80",
     description: "เครื่องปั้นดินเผาเนื้อแกร่งเคลือบศิลาดลลวดลายโบราณ เขียนลายด้วยมือทุกชิ้น สืบสานภูมิปัญญาช่างปั้นล้านนากว่า 700 ปี",
@@ -40,24 +43,15 @@ const defaultProducts = [
     name: "น้ำพริกหนุ่มสูตรดั้งเดิมอบแห้ง",
     category: "อาหาร",
     price: 150,
+    stock: 45,
     community: "กลุ่มแม่บ้านเกษตรกรบ้านดู่ อ.เมือง จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80",
     description: "น้ำพริกหนุ่มรสชาติต้นตำรับล้านนา ผลิตจากพริกหนุ่มคัดคุณภาพ ย่างเตาถ่านจนหอมกรุ่น บรรจุภัณฑ์สะอาด เก็บได้นาน พกพาสะดวก",
     reviews: []
-  },
-  {
-    id: 5,
-    name: "ชื่อสินค้าของคุณ (เช่น กระเป๋าสานผักตบชวา)",
-    category: "ของใช้และของตกแต่ง", // เลือกให้ตรงกับหมวดหมู่: ผ้าและเครื่องแต่งกาย / อาหาร / เครื่องดื่ม / ของใช้และของตกแต่ง
-    price: 450,
-    community: "ชื่อกลุ่มวิสาหกิจชุมชน / อำเภอ / จังหวัด",
-    image: "ลิงก์รูปภาพสินค้า (URL)",
-    description: "คำอธิบายรายละเอียดและจุดเด่นของสินค้า",
-    reviews: []
   }
 ];
 
-// โหลดข้อมูลสินค้าจาก localStorage (หากยังไม่เคยมี ให้ใช้ข้อมูลเริ่มต้น)
+// --- จัดการข้อมูลสินค้า ---
 function getProducts() {
   const stored = localStorage.getItem("otop_products");
   if (!stored) {
@@ -67,14 +61,145 @@ function getProducts() {
   return JSON.parse(stored);
 }
 
-// บันทึกข้อมูลสินค้าลง localStorage
 function saveProducts(products) {
   localStorage.setItem("otop_products", JSON.stringify(products));
 }
 
-// คำนวณคะแนนรีวิวเฉลี่ย
 function getAverageRating(reviews) {
   if (!reviews || reviews.length === 0) return "ยังไม่มีรีวิว";
   const sum = reviews.reduce((acc, r) => acc + Number(r.rating), 0);
-  return `⭐ ${(sum / reviews.length).toFixed(1)} (${reviews.length} รีวิว)`;
+  return `⭐ ${(sum / reviews.length).toFixed(1)} (${reviews.length})`;
 }
+
+// --- จัดการตะกร้าสินค้า ---
+function getCart() {
+  return JSON.parse(localStorage.getItem("otop_cart") || "[]");
+}
+
+function saveCart(cart) {
+  localStorage.setItem("otop_cart", JSON.stringify(cart));
+  updateCartBadge();
+}
+
+function addToCart(productId, qty = 1) {
+  const products = getProducts();
+  const product = products.find(p => p.id === productId);
+  if (!product) return;
+
+  if (product.stock <= 0) {
+    alert("ขออภัย สินค้านี้หมดชั่วคราว");
+    return;
+  }
+
+  const cart = getCart();
+  const existing = cart.find(item => item.productId === productId);
+  const currentQty = existing ? existing.qty : 0;
+
+  if (currentQty + qty > product.stock) {
+    alert(`ไม่สามารถเพิ่มได้ เนื่องจากสินค้าคงเหลือเพียง ${product.stock} ชิ้น`);
+    return;
+  }
+
+  if (existing) {
+    existing.qty += qty;
+  } else {
+    cart.push({ productId, qty });
+  }
+
+  saveCart(cart);
+  alert(`เพิ่ม "${product.name}" ลงตะกร้าเรียบร้อยแล้ว!`);
+}
+
+function updateCartBadge() {
+  const badge = document.getElementById("cartBadge");
+  if (!badge) return;
+  const cart = getCart();
+  const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+  badge.textContent = totalItems;
+  badge.style.display = totalItems > 0 ? "inline-block" : "none";
+}
+
+// --- จัดการคำสั่งซื้อ (Orders) ---
+function getOrders() {
+  return JSON.parse(localStorage.getItem("otop_orders") || "[]");
+}
+
+function saveOrders(orders) {
+  localStorage.setItem("otop_orders", JSON.stringify(orders));
+}
+
+// --- ย่อขนาดรูปภาพอัตโนมัติก่อนเก็บลง localStorage ---
+function compressImage(file, maxWidth = 600, quality = 0.75) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        let width = img.width;
+        let height = img.height;
+        if (width > maxWidth) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", updateCartBadge);
+// --- ระบบสมาชิก (Users & Authentication) ---
+function getUsers() {
+  return JSON.parse(localStorage.getItem("otop_users") || "[]");
+}
+
+function saveUsers(users) {
+  localStorage.setItem("otop_users", JSON.stringify(users));
+}
+
+function getCurrentUser() {
+  return JSON.parse(localStorage.getItem("otop_current_user") || "null");
+}
+
+function setCurrentUser(user) {
+  localStorage.setItem("otop_current_user", JSON.stringify(user));
+}
+
+function logoutUser() {
+  localStorage.removeItem("otop_current_user");
+  alert("ออกจากระบบเรียบร้อยแล้ว");
+  window.location.href = "index.html";
+}
+
+// อัปเดตปุ่มเข้าสู่ระบบบน Navbar ทุกหน้าอัตโนมัติ
+function renderUserNavbar() {
+  const authSlot = document.getElementById("userAuthSlot");
+  if (!authSlot) return;
+  const user = getCurrentUser();
+
+  if (user) {
+    authSlot.innerHTML = `
+      <div class="dropdown">
+        <button class="btn btn-light btn-sm dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown">
+          👤 ${user.name}
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="cart.html?tab=track">📦 ประวัติการสั่งซื้อของฉัน</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><button class="dropdown-item text-danger" onclick="logoutUser()">ออกจากระบบ</button></li>
+        </ul>
+      </div>
+    `;
+  } else {
+    authSlot.innerHTML = `<a href="auth.html" class="btn btn-warning btn-sm fw-semibold px-3">เข้าสู่ระบบ / สมัครสมาชิก</a>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", renderUserNavbar);
