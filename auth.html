@@ -20,9 +20,9 @@
     </div>
   </nav>
 
-  <main class="container my-5" style="max-width: 480px;">
+  <main class="container my-5" style="max-width: 500px;">
     <div class="card border-0 shadow-sm p-4">
-      <!-- แถบสลับ เข้าสู่ระบบ / สมัครสมาชิก -->
+      <!-- แถบสลับโหมด -->
       <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded">
         <li class="nav-item">
           <button class="nav-link active fw-semibold" id="btnShowLogin" onclick="toggleAuthMode('login')">เข้าสู่ระบบ</button>
@@ -32,56 +32,107 @@
         </li>
       </ul>
 
-      <!-- ฟอร์มเข้าสู่ระบบ -->
+      <!-- 1. ฟอร์มเข้าสู่ระบบ -->
       <form id="userLoginForm">
-        <h4 class="fw-bold text-center mb-3">ยินดีต้อนรับกลับมา</h4>
+        <h4 class="fw-bold text-center mb-3">เข้าสู่ระบบสมาชิก</h4>
         <div class="mb-3">
           <label class="form-label">อีเมล หรือ เบอร์โทรศัพท์</label>
-          <input type="text" id="loginIdentifier" class="form-control" required placeholder="กรอกอีเมลหรือเบอร์โทรที่ใช้สมัคร">
+          <input type="text" id="loginIdentifier" class="form-control" required placeholder="กรอกอีเมลหรือเบอร์โทร">
         </div>
-        <div class="mb-3">
+        <div class="mb-2">
           <label class="form-label">รหัสผ่าน</label>
-          <input type="password" id="loginPassword" class="form-control" required placeholder="กรอกรหัสผ่าน">
+          <div class="input-group">
+            <input type="password" id="loginPassword" class="form-control" required placeholder="กรอกรหัสผ่าน">
+            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('loginPassword')">👁️</button>
+          </div>
         </div>
-        <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">เข้าสู่ระบบ</button>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="rememberMe" checked>
+            <label class="form-check-label small" for="rememberMe">จำข้อมูลการเข้าสู่ระบบ</label>
+          </div>
+          <a href="#" class="small text-decoration-none" onclick="toggleAuthMode('forgot'); return false;">ลืมรหัสผ่าน?</a>
+        </div>
+        <button type="submit" class="btn btn-success btn-lg w-100 fw-bold mb-2">เข้าสู่ระบบ</button>
+        <button type="button" class="btn btn-outline-primary w-100 btn-sm fw-semibold" onclick="demoUserLogin()">⚡ ทดลองเข้าสู่ระบบด่วน (บัญชีสมาชิกตัวอย่าง)</button>
         <div class="text-center mt-3">
           <small class="text-muted">สำหรับผู้ดูแลร้านค้า: <a href="admin.html">เข้าสู่ระบบหลังบ้านที่นี่</a></small>
         </div>
       </form>
 
-      <!-- ฟอร์มสมัครสมาชิก -->
+      <!-- 2. ฟอร์มสมัครสมาชิก -->
       <form id="userRegisterForm" class="d-none">
         <h4 class="fw-bold text-center mb-3">สมัครสมาชิกใหม่</h4>
         <div class="mb-2">
           <label class="form-label">ชื่อ-นามสกุล</label>
           <input type="text" id="regName" class="form-control" required placeholder="เช่น สมชาย ใจดี">
         </div>
-        <div class="mb-2">
-          <label class="form-label">อีเมล</label>
-          <input type="email" id="regEmail" class="form-control" required placeholder="example@email.com">
-        </div>
-        <div class="mb-2">
-          <label class="form-label">เบอร์โทรศัพท์</label>
-          <input type="tel" id="regPhone" class="form-control" required placeholder="0812345678">
+        <div class="row g-2 mb-2">
+          <div class="col-md-6">
+            <label class="form-label">อีเมล</label>
+            <input type="email" id="regEmail" class="form-control" required placeholder="name@email.com">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">เบอร์โทรศัพท์</label>
+            <input type="tel" id="regPhone" class="form-control" required placeholder="0812345678">
+          </div>
         </div>
         <div class="mb-2">
           <label class="form-label">ที่อยู่จัดส่งเริ่มต้น</label>
           <textarea id="regAddress" class="form-control" rows="2" required placeholder="บ้านเลขที่ ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
         </div>
-        <div class="mb-3">
-          <label class="form-label">ตั้งรหัสผ่าน</label>
-          <input type="password" id="regPassword" class="form-control" required minlength="4" placeholder="อย่างน้อย 4 ตัวอักษร">
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">ตั้งรหัสผ่าน</label>
+            <input type="password" id="regPassword" class="form-control" required minlength="4" placeholder="อย่างน้อย 4 ตัว">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">ยืนยันรหัสผ่าน</label>
+            <input type="password" id="regConfirmPassword" class="form-control" required minlength="4" placeholder="กรอกรหัสผ่านอีกครั้ง">
+          </div>
         </div>
         <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">ยืนยันการสมัครสมาชิก</button>
+      </form>
+
+      <!-- 3. ฟอร์มลืมรหัสผ่าน -->
+      <form id="forgotPasswordForm" class="d-none">
+        <h4 class="fw-bold text-center mb-2">รีเซ็ตรหัสผ่านใหม่</h4>
+        <p class="text-muted small text-center mb-3">กรอกอีเมลและเบอร์โทรศัพท์ที่ลงทะเบียนไว้เพื่อยืนยันตัวตน</p>
+        <div class="mb-2">
+          <label class="form-label">อีเมลที่ลงทะเบียน</label>
+          <input type="email" id="fpEmail" class="form-control" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">เบอร์โทรศัพท์ที่ลงทะเบียน</label>
+          <input type="tel" id="fpPhone" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">ตั้งรหัสผ่านใหม่</label>
+          <input type="password" id="fpNewPass" class="form-control" required minlength="4">
+        </div>
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary fw-bold">ตั้งรหัสผ่านใหม่</button>
+          <button type="button" class="btn btn-light btn-sm" onclick="toggleAuthMode('login')">← กลับหน้าเข้าสู่ระบบ</button>
+        </div>
       </form>
     </div>
   </main>
 
   <script src="app.js"></script>
   <script>
+    // โหลดค่าที่เคยกดจำการเข้าสู่ระบบ
+    const savedId = localStorage.getItem("otop_remember_id");
+    if (savedId) document.getElementById("loginIdentifier").value = savedId;
+
+    function togglePassword(inputId) {
+      const el = document.getElementById(inputId);
+      el.type = el.type === "password" ? "text" : "password";
+    }
+
     function toggleAuthMode(mode) {
       document.getElementById("userLoginForm").classList.toggle("d-none", mode !== "login");
       document.getElementById("userRegisterForm").classList.toggle("d-none", mode !== "register");
+      document.getElementById("forgotPasswordForm").classList.toggle("d-none", mode !== "forgot");
       document.getElementById("btnShowLogin").classList.toggle("active", mode === "login");
       document.getElementById("btnShowRegister").classList.toggle("active", mode === "register");
     }
@@ -89,6 +140,13 @@
     // สมัครสมาชิก
     document.getElementById("userRegisterForm").addEventListener("submit", function(e) {
       e.preventDefault();
+      const pass = document.getElementById("regPassword").value;
+      const confirmPass = document.getElementById("regConfirmPassword").value;
+      if (pass !== confirmPass) {
+        alert("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน!");
+        return;
+      }
+
       const users = getUsers();
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const phone = document.getElementById("regPhone").value.trim();
@@ -105,7 +163,10 @@
         email,
         phone,
         address: document.getElementById("regAddress").value.trim(),
-        password: document.getElementById("regPassword").value
+        password: pass,
+        status: "active",
+        wishlist: [],
+        createdAt: new Date().toLocaleDateString("th-TH")
       };
 
       users.push(newUser);
@@ -127,11 +188,64 @@
         alert("อีเมล/เบอร์โทรศัพท์ หรือรหัสผ่านไม่ถูกต้อง");
         return;
       }
+      if (matched.status === "suspended") {
+        alert("บัญชีของท่านถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ");
+        return;
+      }
+
+      if (document.getElementById("rememberMe").checked) {
+        localStorage.setItem("otop_remember_id", identifier);
+      } else {
+        localStorage.removeItem("otop_remember_id");
+      }
 
       setCurrentUser(matched);
       alert(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับคุณ ${matched.name}!`);
       window.location.href = "index.html";
     });
+
+    // ลืมรหัสผ่าน
+    document.getElementById("forgotPasswordForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const email = document.getElementById("fpEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("fpPhone").value.trim();
+      const newPass = document.getElementById("fpNewPass").value;
+
+      const users = getUsers();
+      const idx = users.findIndex(u => u.email === email && u.phone === phone);
+      if (idx === -1) {
+        alert("ไม่พบข้อมูลสมาชิกที่ตรงกับอีเมลและเบอร์โทรศัพท์นี้");
+        return;
+      }
+
+      users[idx].password = newPass;
+      saveUsers(users);
+      alert("ตั้งรหัสผ่านใหม่สำเร็จ กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่");
+      toggleAuthMode("login");
+    });
+
+    // บัญชีทดลองใช้งานด่วน
+    function demoUserLogin() {
+      const users = getUsers();
+      let demo = users.find(u => u.email === "demo@otop.com");
+      if (!demo) {
+        demo = {
+          id: 999999,
+          name: "คุณลูกค้า ทดลองระบบ",
+          email: "demo@otop.com",
+          phone: "0899999999",
+          address: "99/9 หมู่ 1 ต.บ้านดู่ อ.เมือง จ.เชียงราย 57100",
+          password: "demo",
+          status: "active",
+          wishlist: [1, 2],
+          createdAt: new Date().toLocaleDateString("th-TH")
+        };
+        users.push(demo);
+        saveUsers(users);
+      }
+      setCurrentUser(demo);
+      window.location.href = "index.html";
+    }
   </script>
 </body>
 </html>

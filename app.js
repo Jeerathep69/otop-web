@@ -178,6 +178,30 @@ function logoutUser() {
   window.location.href = "index.html";
 }
 
+// เพิ่ม/ลบ สินค้าที่ถูกใจ (Wishlist)
+function toggleWishlist(productId) {
+  const current = getCurrentUser();
+  if (!current) {
+    alert("กรุณาเข้าสู่ระบบเพื่อบันทึกสินค้าที่ถูกใจ");
+    window.location.href = "auth.html";
+    return;
+  }
+  const users = getUsers();
+  const idx = users.findIndex(u => u.id === current.id);
+  if (idx === -1) return;
+
+  if (!users[idx].wishlist) users[idx].wishlist = [];
+  const exists = users[idx].wishlist.includes(productId);
+  if (exists) {
+    users[idx].wishlist = users[idx].wishlist.filter(id => id !== productId);
+  } else {
+    users[idx].wishlist.push(productId);
+  }
+  saveUsers(users);
+  setCurrentUser(users[idx]);
+  if (typeof renderProducts === "function") renderProducts();
+}
+
 // อัปเดตปุ่มเข้าสู่ระบบบน Navbar ทุกหน้าอัตโนมัติ
 function renderUserNavbar() {
   const authSlot = document.getElementById("userAuthSlot");
@@ -191,9 +215,11 @@ function renderUserNavbar() {
           👤 ${user.name}
         </button>
         <ul class="dropdown-menu dropdown-menu-end">
-          <li><a class="dropdown-item" href="cart.html?tab=track">📦 ประวัติการสั่งซื้อของฉัน</a></li>
+          <li><a class="dropdown-item" href="profile.html?tab=info">📝 ข้อมูลส่วนตัวและที่อยู่</a></li>
+          <li><a class="dropdown-item" href="profile.html?tab=orders">📦 ประวัติการสั่งซื้อของฉัน</a></li>
+          <li><a class="dropdown-item" href="profile.html?tab=wishlist">❤️ สินค้าที่ถูกใจ</a></li>
           <li><hr class="dropdown-divider"></li>
-          <li><button class="dropdown-item text-danger" onclick="logoutUser()">ออกจากระบบ</button></li>
+          <li><button class="dropdown-item text-danger" onclick="logoutUser()">🚪 ออกจากระบบ</button></li>
         </ul>
       </div>
     `;

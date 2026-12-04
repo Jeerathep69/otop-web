@@ -229,6 +229,7 @@
 
       const newOrder = {
         orderId,
+        userId: currentUser ? currentUser.id : null,
         date: new Date().toLocaleString("th-TH"),
         customerName: document.getElementById("custName").value.trim(),
         customerPhone: document.getElementById("custPhone").value.trim(),

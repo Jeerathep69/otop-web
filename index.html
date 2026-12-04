@@ -148,6 +148,10 @@
             <div class="card h-100 shadow-sm product-card">
               <div class="position-relative">
                 <img src="${product.image}" class="card-img-top product-img" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=OTOP+Product'">
+                <button class="btn btn-light btn-sm position-absolute top-0 start-0 m-2 rounded-circle shadow-sm"
+  onclick="toggleWishlist(${product.id})" title="ถูกใจสินค้านี้">
+  ${(getCurrentUser()?.wishlist || []).includes(product.id) ? '❤️' : '🤍'}
+</button>
                 <div class="position-absolute top-0 end-0 m-2">${stockBadge}</div>
               </div>
               <div class="card-body d-flex flex-column">

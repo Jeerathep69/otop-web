@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บัญชีของฉัน - OTOP ชุมชน</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f8f9fa; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
+      <div class="d-flex gap-2 align-items-center">
+        <a href="cart.html" class="btn btn-outline-warning btn-sm position-relative">
+          🛒 ตะกร้า
+          <span id="cartBadge" class="badge rounded-pill bg-danger ms-1" style="display:none;">0</span>
+        </a>
+        <a href="index.html" class="btn btn-outline-light btn-sm">← กลับหน้าร้าน</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container my-5">
+    <div class="row g-4">
+      <!-- เมนูด้านซ้าย -->
+      <div class="col-lg-3">
+        <div class="card border-0 shadow-sm p-3 text-center mb-3">
+          <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-2" style="width: 64px; height: 64px; font-size: 28px;">
+            👤
+          </div>
+          <h5 class="fw-bold mb-0" id="sideUserName">ชื่อสมาชิก</h5>
+          <small class="text-muted" id="sideUserEmail">email@example.com</small>
+        </div>
+
+        <div class="list-group shadow-sm">
+          <button class="list-group-item list-group-item-action active fw-semibold" id="menu-info" onclick="switchProfileTab('info')">📝 ข้อมูลส่วนตัวและที่อยู่</button>
+          <button class="list-group-item list-group-item-action fw-semibold" id="menu-orders" onclick="switchProfileTab('orders')">📦 ประวัติการสั่งซื้อของฉัน</button>
+          <button class="list-group-item list-group-item-action fw-semibold" id="menu-wishlist" onclick="switchProfileTab('wishlist')">❤️ สินค้าที่ถูกใจ</button>
+          <button class="list-group-item list-group-item-action fw-semibold" id="menu-password" onclick="switchProfileTab('password')">🔒 เปลี่ยนรหัสผ่าน</button>
+          <button class="list-group-item list-group-item-action text-danger fw-semibold" onclick="logoutUser()">🚪 ออกจากระบบ</button>
+        </div>
+      </div>
+
+      <!-- เนื้อหาด้านขวา -->
+      <div class="col-lg-9">
+        <!-- แท็บ 1: แก้ไขข้อมูลส่วนตัว -->
+        <div id="ptab-info" class="card border-0 shadow-sm p-4">
+          <h4 class="fw-bold mb-3">ข้อมูลส่วนตัวและที่อยู่จัดส่ง</h4>
+          <form id="updateProfileForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">ชื่อ-นามสกุล</label>
+                <input type="text" id="profName" class="form-control" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">เบอร์โทรศัพท์</label>
+                <input type="tel" id="profPhone" class="form-control" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">อีเมล (ใช้สำหรับเข้าสู่ระบบ)</label>
+                <input type="email" id="profEmail" class="form-control" readonly disabled>
+              </div>
+              <div class="col-12">
+                <label class="form-label">ที่อยู่จัดส่งเริ่มต้น</label>
+                <textarea id="profAddress" class="form-control" rows="3" required></textarea>
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-success px-4 fw-bold">บันทึกการเปลี่ยนแปลง</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- แท็บ 2: ประวัติการสั่งซื้อ -->
+        <div id="ptab-orders" class="card border-0 shadow-sm p-4 d-none">
+          <h4 class="fw-bold mb-3">ประวัติการสั่งซื้อของฉัน</h4>
+          <div id="myOrdersList"></div>
+        </div>
+
+        <!-- แท็บ 3: สินค้าที่ถูกใจ -->
+        <div id="ptab-wishlist" class="card border-0 shadow-sm p-4 d-none">
+          <h4 class="fw-bold mb-3">❤️ รายการสินค้าที่ถูกใจ</h4>
+          <div class="row g-3" id="myWishlistGrid"></div>
+        </div>
+
+        <!-- แท็บ 4: เปลี่ยนรหัสผ่าน -->
+        <div id="ptab-password" class="card border-0 shadow-sm p-4 d-none">
+          <h4 class="fw-bold mb-3">เปลี่ยนรหัสผ่าน</h4>
+          <form id="changePasswordForm" style="max-width: 420px;">
+            <div class="mb-3">
+              <label class="form-label">รหัสผ่านปัจจุบัน</label>
+              <input type="password" id="oldPass" class="form-control" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+              <input type="password" id="newPass" class="form-control" required minlength="4">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">ยืนยันรหัสผ่านใหม่</label>
+              <input type="password" id="confirmNewPass" class="form-control" required minlength="4">
+            </div>
+            <button type="submit" class="btn btn-warning fw-bold">อัปเดตรหัสผ่าน</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const user = getCurrentUser();
+    if (!user) {
+      alert("กรุณาเข้าสู่ระบบก่อนใช้งานหน้านี้");
+      window.location.href = "auth.html";
+    }
+
+    document.getElementById("sideUserName").textContent = user.name;
+    document.getElementById("sideUserEmail").textContent = user.email;
+    document.getElementById("profName").value = user.name;
+    document.getElementById("profPhone").value = user.phone;
+    document.getElementById("profEmail").value = user.email;
+    document.getElementById("profAddress").value = user.address;
+
+    function switchProfileTab(tab) {
+      ["info", "orders", "wishlist", "password"].forEach(t => {
+        document.getElementById(`ptab-${t}`).classList.toggle("d-none", t !== tab);
+        document.getElementById(`menu-${t}`).classList.toggle("active", t === tab);
+      });
+      if (tab === "orders") renderMyOrders();
+      if (tab === "wishlist") renderMyWishlist();
+    }
+
+    // บันทึกข้อมูลส่วนตัว
+    document.getElementById("updateProfileForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === user.id);
+      if (idx === -1) return;
+
+      users[idx].name = document.getElementById("profName").value.trim();
+      users[idx].phone = document.getElementById("profPhone").value.trim();
+      users[idx].address = document.getElementById("profAddress").value.trim();
+
+      saveUsers(users);
+      setCurrentUser(users[idx]);
+      document.getElementById("sideUserName").textContent = users[idx].name;
+      alert("บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว!");
+    });
+
+    // เปลี่ยนรหัสผ่าน
+    document.getElementById("changePasswordForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const oldPass = document.getElementById("oldPass").value;
+      const newPass = document.getElementById("newPass").value;
+      const confirmPass = document.getElementById("confirmNewPass").value;
+
+      if (oldPass !== user.password) return alert("รหัสผ่านปัจจุบันไม่ถูกต้อง");
+      if (newPass !== confirmPass) return alert("รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน");
+
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === user.id);
+      users[idx].password = newPass;
+      saveUsers(users);
+      setCurrentUser(users[idx]);
+      user.password = newPass;
+      document.getElementById("changePasswordForm").reset();
+      alert("เปลี่ยนรหัสผ่านสำเร็จ!");
+    });
+
+    // แสดงประวัติคำสั่งซื้อของสมาชิก
+    function renderMyOrders() {
+      const orders = getOrders().filter(o => o.userId === user.id || o.customerPhone === user.phone);
+      const container = document.getElementById("myOrdersList");
+
+      if (orders.length === 0) {
+        container.innerHTML = `<div class="text-center py-4 text-muted">ยังไม่มีประวัติการสั่งซื้อ <a href="index.html">ไปเลือกซื้อสินค้า</a></div>`;
+        return;
+      }
+
+      const badgeColor = {
+        "รอดำเนินการ": "bg-warning text-dark",
+        "กำลังจัดส่ง": "bg-info text-dark",
+        "จัดส่งสำเร็จ": "bg-success",
+        "ยกเลิก": "bg-danger"
+      };
+
+      container.innerHTML = orders.map(o => `
+        <div class="border rounded p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <strong class="text-primary">${o.orderId}</strong>
+              <small class="text-muted ms-2">${o.date}</small>
+            </div>
+            <span class="badge ${badgeColor[o.status] || 'bg-secondary'}">${o.status}</span>
+          </div>
+          <div class="small text-secondary mb-2">
+            ${o.items.map(i => `<div>• ${i.name} x ${i.qty} (฿${(i.price * i.qty).toLocaleString()})</div>`).join("")}
+          </div>
+          <div class="d-flex justify-content-between align-items-center border-top pt-2">
+            <span class="fw-bold text-success">ยอดสุทธิ: ฿${o.total.toLocaleString()}</span>
+            ${o.status === "รอดำเนินการ" ? `<button class="btn btn-outline-danger btn-sm" onclick="cancelMyOrder('${o.orderId}')">ยกเลิกคำสั่งซื้อ</button>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function cancelMyOrder(orderId) {
+      if (!confirm("ยืนยันการยกเลิกคำสั่งซื้อนี้ใช่หรือไม่?")) return;
+      const orders = getOrders();
+      const order = orders.find(o => o.orderId === orderId);
+      if (!order || order.status !== "รอดำเนินการ") return;
+
+      // คืนสต็อกสินค้า
+      const products = getProducts();
+      order.items.forEach(item => {
+        const prod = products.find(p => p.id === item.productId);
+        if (prod) prod.stock += item.qty;
+      });
+      saveProducts(products);
+
+      order.status = "ยกเลิก";
+      saveOrders(orders);
+      renderMyOrders();
+    }
+
+    // แสดงรายการสินค้าที่ถูกใจ
+    function renderMyWishlist() {
+      const current = getCurrentUser();
+      const wishlistIds = current.wishlist || [];
+      const products = getProducts().filter(p => wishlistIds.includes(p.id));
+      const grid = document.getElementById("myWishlistGrid");
+
+      if (products.length === 0) {
+        grid.innerHTML = `<div class="col-12 text-center py-4 text-muted">ยังไม่มีสินค้าที่ถูกใจ</div>`;
+        return;
+      }
+
+      grid.innerHTML = products.map(p => `
+        <div class="col-md-4">
+          <div class="card h-100 border">
+            <img src="${p.image}" class="card-img-top" style="height: 150px; object-fit: cover;">
+            <div class="card-body d-flex flex-column">
+              <h6 class="fw-bold">${p.name}</h6>
+              <p class="text-success fw-bold mb-2">฿${p.price.toLocaleString()}</p>
+              <div class="mt-auto d-flex gap-1">
+                <button class="btn btn-success btn-sm flex-grow-1" onclick="addToCart(${p.id}, 1)">ใส่ตะกร้า</button>
+                <button class="btn btn-outline-danger btn-sm" onclick="toggleWishlist(${p.id}); renderMyWishlist();">ลบ</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const pTab = new URLSearchParams(window.location.search).get("tab");
+    if (pTab) switchProfileTab(pTab);
+  </script>
+</body>
+</html>
