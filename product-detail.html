@@ -12,22 +12,20 @@
 </head>
 <body>
 
-  <!-- Navbar -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
     <div class="container">
       <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
       <div class="d-flex gap-2 align-items-center">
         <a href="cart.html" class="btn btn-outline-warning btn-sm position-relative">
-          🛒 ตะกร้าสินค้า
+          🛒 ตะกร้า
           <span id="cartBadge" class="badge rounded-pill bg-danger ms-1" style="display:none;">0</span>
         </a>
         <div id="userAuthSlot"></div>
-        <a href="index.html" class="btn btn-outline-light btn-sm">← กลับหน้าร้าน</a>
+        <a href="index.html" class="btn btn-outline-light btn-sm">← หน้าร้าน</a>
       </div>
     </div>
   </nav>
 
-  <!-- Product Detail -->
   <main class="container my-5" id="detailContainer"></main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -37,8 +35,9 @@
     const productId = Number(params.get("id"));
     const container = document.getElementById("detailContainer");
 
-    function renderDetail() {
-      const products = getProducts();
+    async function renderDetail() {
+      container.innerHTML = `<div class="text-center py-5 text-muted">⏳ กำลังโหลดรายละเอียดสินค้า...</div>`;
+      const products = await getProducts();
       const product = products.find(p => p.id === productId);
 
       if (!product) {
@@ -94,7 +93,6 @@
           </div>
         </div>
 
-        <!-- ส่วนรีวิวสินค้า -->
         <div class="row g-4">
           <div class="col-md-7">
             <div class="card border-0 shadow-sm p-4">
@@ -131,17 +129,17 @@
         </div>
       `;
 
-      document.getElementById("reviewForm").addEventListener("submit", function(e) {
+      document.getElementById("reviewForm").addEventListener("submit", async function(e) {
         e.preventDefault();
         const user = document.getElementById("reviewerName").value.trim();
         const rating = Number(document.getElementById("reviewRating").value);
         const comment = document.getElementById("reviewComment").value.trim();
 
-        const allProducts = getProducts();
+        const allProducts = await getProducts();
         const target = allProducts.find(p => p.id === productId);
         if (!target.reviews) target.reviews = [];
         target.reviews.push({ user, rating, comment });
-        saveProducts(allProducts);
+        await saveProducts(allProducts);
         renderDetail();
       });
     }

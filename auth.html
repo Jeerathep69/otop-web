@@ -12,7 +12,6 @@
 </head>
 <body>
 
-  <!-- Navbar -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
       <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
@@ -22,7 +21,6 @@
 
   <main class="container my-5" style="max-width: 500px;">
     <div class="card border-0 shadow-sm p-4">
-      <!-- แถบสลับโหมด -->
       <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded">
         <li class="nav-item">
           <button class="nav-link active fw-semibold" id="btnShowLogin" onclick="toggleAuthMode('login')">เข้าสู่ระบบ</button>
@@ -32,7 +30,6 @@
         </li>
       </ul>
 
-      <!-- 1. ฟอร์มเข้าสู่ระบบ -->
       <form id="userLoginForm">
         <h4 class="fw-bold text-center mb-3">เข้าสู่ระบบสมาชิก</h4>
         <div class="mb-3">
@@ -60,7 +57,6 @@
         </div>
       </form>
 
-      <!-- 2. ฟอร์มสมัครสมาชิก -->
       <form id="userRegisterForm" class="d-none">
         <h4 class="fw-bold text-center mb-3">สมัครสมาชิกใหม่</h4>
         <div class="mb-2">
@@ -94,7 +90,6 @@
         <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">ยืนยันการสมัครสมาชิก</button>
       </form>
 
-      <!-- 3. ฟอร์มลืมรหัสผ่าน -->
       <form id="forgotPasswordForm" class="d-none">
         <h4 class="fw-bold text-center mb-2">รีเซ็ตรหัสผ่านใหม่</h4>
         <p class="text-muted small text-center mb-3">กรอกอีเมลและเบอร์โทรศัพท์ที่ลงทะเบียนไว้เพื่อยืนยันตัวตน</p>
@@ -120,7 +115,6 @@
 
   <script src="app.js"></script>
   <script>
-    // โหลดค่าที่เคยกดจำการเข้าสู่ระบบ
     const savedId = localStorage.getItem("otop_remember_id");
     if (savedId) document.getElementById("loginIdentifier").value = savedId;
 
@@ -137,17 +131,13 @@
       document.getElementById("btnShowRegister").classList.toggle("active", mode === "register");
     }
 
-    // สมัครสมาชิก
-    document.getElementById("userRegisterForm").addEventListener("submit", function(e) {
+    document.getElementById("userRegisterForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       const pass = document.getElementById("regPassword").value;
       const confirmPass = document.getElementById("regConfirmPassword").value;
-      if (pass !== confirmPass) {
-        alert("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน!");
-        return;
-      }
+      if (pass !== confirmPass) return alert("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน!");
 
-      const users = getUsers();
+      const users = await getUsers();
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const phone = document.getElementById("regPhone").value.trim();
 
@@ -170,28 +160,21 @@
       };
 
       users.push(newUser);
-      saveUsers(users);
+      await saveUsers(users);
       setCurrentUser(newUser);
       alert(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับคุณ ${newUser.name}!`);
       window.location.href = "index.html";
     });
 
-    // เข้าสู่ระบบ
-    document.getElementById("userLoginForm").addEventListener("submit", function(e) {
+    document.getElementById("userLoginForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       const identifier = document.getElementById("loginIdentifier").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
-      const users = getUsers();
+      const users = await getUsers();
 
       const matched = users.find(u => (u.email === identifier || u.phone === identifier) && u.password === password);
-      if (!matched) {
-        alert("อีเมล/เบอร์โทรศัพท์ หรือรหัสผ่านไม่ถูกต้อง");
-        return;
-      }
-      if (matched.status === "suspended") {
-        alert("บัญชีของท่านถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ");
-        return;
-      }
+      if (!matched) return alert("อีเมล/เบอร์โทรศัพท์ หรือรหัสผ่านไม่ถูกต้อง");
+      if (matched.status === "suspended") return alert("บัญชีของท่านถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ");
 
       if (document.getElementById("rememberMe").checked) {
         localStorage.setItem("otop_remember_id", identifier);
@@ -204,29 +187,24 @@
       window.location.href = "index.html";
     });
 
-    // ลืมรหัสผ่าน
-    document.getElementById("forgotPasswordForm").addEventListener("submit", function(e) {
+    document.getElementById("forgotPasswordForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       const email = document.getElementById("fpEmail").value.trim().toLowerCase();
       const phone = document.getElementById("fpPhone").value.trim();
       const newPass = document.getElementById("fpNewPass").value;
 
-      const users = getUsers();
+      const users = await getUsers();
       const idx = users.findIndex(u => u.email === email && u.phone === phone);
-      if (idx === -1) {
-        alert("ไม่พบข้อมูลสมาชิกที่ตรงกับอีเมลและเบอร์โทรศัพท์นี้");
-        return;
-      }
+      if (idx === -1) return alert("ไม่พบข้อมูลสมาชิกที่ตรงกับอีเมลและเบอร์โทรศัพท์นี้");
 
       users[idx].password = newPass;
-      saveUsers(users);
+      await saveUsers(users);
       alert("ตั้งรหัสผ่านใหม่สำเร็จ กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่");
       toggleAuthMode("login");
     });
 
-    // บัญชีทดลองใช้งานด่วน
-    function demoUserLogin() {
-      const users = getUsers();
+    async function demoUserLogin() {
+      const users = await getUsers();
       let demo = users.find(u => u.email === "demo@otop.com");
       if (!demo) {
         demo = {
@@ -241,7 +219,7 @@
           createdAt: new Date().toLocaleDateString("th-TH")
         };
         users.push(demo);
-        saveUsers(users);
+        await saveUsers(users);
       }
       setCurrentUser(demo);
       window.location.href = "index.html";

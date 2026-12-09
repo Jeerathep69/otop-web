@@ -28,7 +28,6 @@
       .hero-section { padding: 60px 0; }
       .product-img { height: 220px; }
     }
-    /* ปรับขนาดตัวอักษรในการ์ดบนมือถือให้กระชับพอดี 2 คอลัมน์ */
     @media (max-width: 576px) {
       .card-title { font-size: 0.95rem; }
       .community-text { font-size: 0.75rem; }
@@ -38,12 +37,11 @@
 </head>
 <body>
 
-  <!-- Navbar (แสดงปุ่มสำคัญครบทั้งในคอมและมือถือ) -->
+  <!-- Navbar -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
     <div class="container">
       <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
       
-      <!-- ปุ่มลัดสำหรับมือถือ (แสดงตลอดเวลาไม่ต้องกดเปิดเมนู) -->
       <div class="d-flex align-items-center gap-2 order-lg-3">
         <a class="btn btn-outline-light btn-sm position-relative" href="cart.html" title="ตะกร้าสินค้า">
           🛒 <span class="d-none d-sm-inline">ตะกร้า</span>
@@ -80,7 +78,6 @@
 
   <!-- Main Content -->
   <main class="container my-4 my-md-5" id="products-section">
-    <!-- ค้นหา กรองหมวดหมู่ และเรียงลำดับ (จัดวางให้ใช้งานง่ายทั้งมือถือและคอม) -->
     <div class="card border-0 shadow-sm p-3 mb-4">
       <div class="row g-2 g-md-3 align-items-center">
         <div class="col-12 col-md-4">
@@ -108,7 +105,6 @@
       </div>
     </div>
 
-    <!-- รายการสินค้า (เรียง 2 คอลัมน์ในมือถือ / 4 คอลัมน์ในคอม) -->
     <div class="row g-2 g-md-4" id="productList"></div>
   </main>
 
@@ -129,8 +125,9 @@
     const sortFilter = document.getElementById("sortFilter");
     const productCount = document.getElementById("productCount");
 
-    function renderProducts() {
-      let products = getProducts();
+    async function renderProducts() {
+      productListEl.innerHTML = `<div class="col-12 text-center py-5 text-muted">⏳ กำลังโหลดข้อมูลสินค้า...</div>`;
+      let products = await getProducts();
       const keyword = searchInput.value.toLowerCase().trim();
       const category = categoryFilter.value;
       const sortBy = sortFilter.value;

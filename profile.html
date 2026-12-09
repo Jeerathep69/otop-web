@@ -12,7 +12,6 @@
 </head>
 <body>
 
-  <!-- Navbar -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
     <div class="container">
       <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
@@ -28,7 +27,6 @@
 
   <main class="container my-5">
     <div class="row g-4">
-      <!-- เมนูด้านซ้าย -->
       <div class="col-lg-3">
         <div class="card border-0 shadow-sm p-3 text-center mb-3">
           <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-2" style="width: 64px; height: 64px; font-size: 28px;">
@@ -47,9 +45,7 @@
         </div>
       </div>
 
-      <!-- เนื้อหาด้านขวา -->
       <div class="col-lg-9">
-        <!-- แท็บ 1: แก้ไขข้อมูลส่วนตัว -->
         <div id="ptab-info" class="card border-0 shadow-sm p-4">
           <h4 class="fw-bold mb-3">ข้อมูลส่วนตัวและที่อยู่จัดส่ง</h4>
           <form id="updateProfileForm">
@@ -77,19 +73,16 @@
           </form>
         </div>
 
-        <!-- แท็บ 2: ประวัติการสั่งซื้อ -->
         <div id="ptab-orders" class="card border-0 shadow-sm p-4 d-none">
           <h4 class="fw-bold mb-3">ประวัติการสั่งซื้อของฉัน</h4>
           <div id="myOrdersList"></div>
         </div>
 
-        <!-- แท็บ 3: สินค้าที่ถูกใจ -->
         <div id="ptab-wishlist" class="card border-0 shadow-sm p-4 d-none">
           <h4 class="fw-bold mb-3">❤️ รายการสินค้าที่ถูกใจ</h4>
           <div class="row g-3" id="myWishlistGrid"></div>
         </div>
 
-        <!-- แท็บ 4: เปลี่ยนรหัสผ่าน -->
         <div id="ptab-password" class="card border-0 shadow-sm p-4 d-none">
           <h4 class="fw-bold mb-3">เปลี่ยนรหัสผ่าน</h4>
           <form id="changePasswordForm" style="max-width: 420px;">
@@ -136,10 +129,9 @@
       if (tab === "wishlist") renderMyWishlist();
     }
 
-    // บันทึกข้อมูลส่วนตัว
-    document.getElementById("updateProfileForm").addEventListener("submit", function(e) {
+    document.getElementById("updateProfileForm").addEventListener("submit", async function(e) {
       e.preventDefault();
-      const users = getUsers();
+      const users = await getUsers();
       const idx = users.findIndex(u => u.id === user.id);
       if (idx === -1) return;
 
@@ -147,14 +139,13 @@
       users[idx].phone = document.getElementById("profPhone").value.trim();
       users[idx].address = document.getElementById("profAddress").value.trim();
 
-      saveUsers(users);
+      await saveUsers(users);
       setCurrentUser(users[idx]);
       document.getElementById("sideUserName").textContent = users[idx].name;
       alert("บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว!");
     });
 
-    // เปลี่ยนรหัสผ่าน
-    document.getElementById("changePasswordForm").addEventListener("submit", function(e) {
+    document.getElementById("changePasswordForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       const oldPass = document.getElementById("oldPass").value;
       const newPass = document.getElementById("newPass").value;
@@ -163,20 +154,21 @@
       if (oldPass !== user.password) return alert("รหัสผ่านปัจจุบันไม่ถูกต้อง");
       if (newPass !== confirmPass) return alert("รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน");
 
-      const users = getUsers();
+      const users = await getUsers();
       const idx = users.findIndex(u => u.id === user.id);
       users[idx].password = newPass;
-      saveUsers(users);
+      await saveUsers(users);
       setCurrentUser(users[idx]);
       user.password = newPass;
       document.getElementById("changePasswordForm").reset();
       alert("เปลี่ยนรหัสผ่านสำเร็จ!");
     });
 
-    // แสดงประวัติคำสั่งซื้อของสมาชิก
-    function renderMyOrders() {
-      const orders = getOrders().filter(o => o.userId === user.id || o.customerPhone === user.phone);
+    async function renderMyOrders() {
       const container = document.getElementById("myOrdersList");
+      container.innerHTML = `<div class="text-center py-4 text-muted">⏳ กำลังโหลดประวัติคำสั่งซื้อ...</div>`;
+      const allOrders = await getOrders();
+      const orders = allOrders.filter(o => o.userId === user.id || o.customerPhone === user.phone);
 
       if (orders.length === 0) {
         container.innerHTML = `<div class="text-center py-4 text-muted">ยังไม่มีประวัติการสั่งซื้อ <a href="index.html">ไปเลือกซื้อสินค้า</a></div>`;
@@ -210,31 +202,31 @@
       `).join("");
     }
 
-    function cancelMyOrder(orderId) {
+    async function cancelMyOrder(orderId) {
       if (!confirm("ยืนยันการยกเลิกคำสั่งซื้อนี้ใช่หรือไม่?")) return;
-      const orders = getOrders();
+      const orders = await getOrders();
       const order = orders.find(o => o.orderId === orderId);
       if (!order || order.status !== "รอดำเนินการ") return;
 
-      // คืนสต็อกสินค้า
-      const products = getProducts();
+      const products = await getProducts();
       order.items.forEach(item => {
         const prod = products.find(p => p.id === item.productId);
         if (prod) prod.stock += item.qty;
       });
-      saveProducts(products);
+      await saveProducts(products);
 
       order.status = "ยกเลิก";
-      saveOrders(orders);
+      await saveOrders(orders);
       renderMyOrders();
     }
 
-    // แสดงรายการสินค้าที่ถูกใจ
-    function renderMyWishlist() {
+    async function renderMyWishlist() {
+      const grid = document.getElementById("myWishlistGrid");
+      grid.innerHTML = `<div class="col-12 text-center py-4 text-muted">⏳ กำลังโหลดรายการโปรด...</div>`;
       const current = getCurrentUser();
       const wishlistIds = current.wishlist || [];
-      const products = getProducts().filter(p => wishlistIds.includes(p.id));
-      const grid = document.getElementById("myWishlistGrid");
+      const allProducts = await getProducts();
+      const products = allProducts.filter(p => wishlistIds.includes(p.id));
 
       if (products.length === 0) {
         grid.innerHTML = `<div class="col-12 text-center py-4 text-muted">ยังไม่มีสินค้าที่ถูกใจ</div>`;
@@ -250,7 +242,7 @@
               <p class="text-success fw-bold mb-2">฿${p.price.toLocaleString()}</p>
               <div class="mt-auto d-flex gap-1">
                 <button class="btn btn-success btn-sm flex-grow-1" onclick="addToCart(${p.id}, 1)">ใส่ตะกร้า</button>
-                <button class="btn btn-outline-danger btn-sm" onclick="toggleWishlist(${p.id}); renderMyWishlist();">ลบ</button>
+                <button class="btn btn-outline-danger btn-sm" onclick="toggleWishlist(${p.id}).then(renderMyWishlist)">ลบ</button>
               </div>
             </div>
           </div>

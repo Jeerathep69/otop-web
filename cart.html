@@ -12,7 +12,6 @@
 </head>
 <body>
 
-  <!-- Navbar -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
     <div class="container">
       <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
@@ -24,7 +23,6 @@
   </nav>
 
   <main class="container my-5">
-    <!-- แถบสลับหน้า ตะกร้าสินค้า / ติดตามสถานะ -->
     <ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm" id="mainTabs">
       <li class="nav-item">
         <button class="nav-link active fw-semibold" id="tab-cart-btn" onclick="switchTab('cart')">🛒 ตะกร้าสินค้าและสั่งซื้อ</button>
@@ -34,7 +32,6 @@
       </li>
     </ul>
 
-    <!-- ส่วนที่ 1: ตะกร้าสินค้า & ฟอร์มสั่งซื้อ -->
     <div id="section-cart" class="row g-4">
       <div class="col-lg-7">
         <div class="card border-0 shadow-sm p-4">
@@ -93,7 +90,6 @@
       </div>
     </div>
 
-    <!-- ส่วนที่ 2: ติดตามสถานะคำสั่งซื้อ -->
     <div id="section-track" class="d-none">
       <div class="card border-0 shadow-sm p-4 mb-4" style="max-width: 600px; margin: 0 auto;">
         <h4 class="fw-bold mb-3 text-center">🔍 ค้นหาคำสั่งซื้อของคุณ</h4>
@@ -122,9 +118,8 @@
       document.getElementById("promptpayBox").classList.toggle("d-none", method !== "โอนเงินผ่านพร้อมเพย์ / ธนาคาร");
     }
 
-    function renderCart() {
+    async function renderCart() {
       const cart = getCart();
-      const products = getProducts();
       const container = document.getElementById("cartItemsContainer");
       const btn = document.getElementById("confirmOrderBtn");
 
@@ -137,6 +132,8 @@
         return;
       }
 
+      container.innerHTML = `<div class="text-center py-4 text-muted">⏳ กำลังคำนวณรายการสินค้า...</div>`;
+      const products = await getProducts();
       btn.disabled = false;
       let subtotal = 0;
 
@@ -172,9 +169,9 @@
       document.getElementById("grandTotalText").textContent = `฿${(subtotal + shipping).toLocaleString()}`;
     }
 
-    function changeQty(productId, delta) {
+    async function changeQty(productId, delta) {
       const cart = getCart();
-      const products = getProducts();
+      const products = await getProducts();
       const product = products.find(p => p.id === productId);
       const item = cart.find(i => i.productId === productId);
       if (!item || !product) return;
@@ -199,12 +196,16 @@
       renderCart();
     }
 
-    document.getElementById("checkoutForm").addEventListener("submit", function(e) {
+    document.getElementById("checkoutForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       const cart = getCart();
       if (cart.length === 0) return;
 
-      const products = getProducts();
+      const btn = document.getElementById("confirmOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "⏳ กำลังบันทึกคำสั่งซื้อ...";
+
+      const products = await getProducts();
       let subtotal = 0;
       const orderItems = [];
 
@@ -212,6 +213,8 @@
         const prod = products.find(p => p.id === item.productId);
         if (!prod || prod.stock < item.qty) {
           alert(`ขออภัย สินค้า "${prod ? prod.name : ''}" มีสต็อกไม่เพียงพอ`);
+          btn.disabled = false;
+          btn.textContent = "ยืนยันการสั่งซื้อสินค้า";
           return;
         }
         prod.stock -= item.qty;
@@ -226,6 +229,7 @@
 
       const shipping = subtotal >= 1000 ? 0 : 50;
       const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
+      const currentUser = getCurrentUser();
 
       const newOrder = {
         orderId,
@@ -240,10 +244,10 @@
         status: "รอดำเนินการ"
       };
 
-      saveProducts(products);
-      const orders = getOrders();
+      await saveProducts(products);
+      const orders = await getOrders();
       orders.unshift(newOrder);
-      saveOrders(orders);
+      await saveOrders(orders);
       saveCart([]);
 
       alert(`สั่งซื้อสำเร็จ! รหัสคำสั่งซื้อของคุณคือ ${orderId}`);
@@ -251,10 +255,11 @@
       switchTab("track");
     });
 
-    function searchOrders() {
+    async function searchOrders() {
       const keyword = document.getElementById("trackInput").value.trim().toLowerCase();
-      const orders = getOrders();
       const container = document.getElementById("trackResults");
+      container.innerHTML = `<div class="text-center py-4 text-muted">⏳ กำลังค้นหาคำสั่งซื้อ...</div>`;
+      const orders = await getOrders();
 
       const matched = keyword
         ? orders.filter(o => o.orderId.toLowerCase().includes(keyword) || o.customerPhone.includes(keyword))
@@ -294,7 +299,6 @@
       `).join("");
     }
 
-    // เติมข้อมูลสมาชิกที่ล็อกอินอยู่ลงในฟอร์มสั่งซื้ออัตโนมัติ
     const currentUser = getCurrentUser();
     if (currentUser) {
       document.getElementById("custName").value = currentUser.name;

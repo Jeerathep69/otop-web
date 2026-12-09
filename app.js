@@ -1,4 +1,6 @@
-// ข้อมูลสินค้าเริ่มต้น (แสดงผลถาวรทุกอุปกรณ์ทั้งคอมและมือถือ)
+// เชื่อมต่อฐานข้อมูลออนไลน์ Firebase Realtime Database ของคุณเรียบร้อยแล้ว
+const DB_URL = "https://otop-web-default-rtdb.asia-southeast1.firebasedatabase.app";
+
 const defaultProducts = [
   {
     id: 1,
@@ -62,18 +64,37 @@ const defaultProducts = [
   }
 ];
 
-// --- จัดการข้อมูลสินค้า ---
-function getProducts() {
-  const stored = localStorage.getItem("otop_products");
-  if (!stored) {
-    localStorage.setItem("otop_products", JSON.stringify(defaultProducts));
-    return defaultProducts;
-  }
-  return JSON.parse(stored);
+// --- ฟังก์ชันเชื่อมต่อฐานข้อมูลออนไลน์ (Cloud Sync) ---
+async function dbGet(path) {
+  const res = await fetch(`${DB_URL}/${path}.json`);
+  return await res.json();
 }
 
-function saveProducts(products) {
-  localStorage.setItem("otop_products", JSON.stringify(products));
+async function dbSet(path, data) {
+  await fetch(`${DB_URL}/${path}.json`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+}
+
+// --- จัดการข้อมูลสินค้า ---
+async function getProducts() {
+  try {
+    const data = await dbGet("products");
+    if (!data) {
+      await dbSet("products", defaultProducts);
+      return defaultProducts;
+    }
+    return Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
+  } catch (err) {
+    console.error("โหลดข้อมูลไม่สำเร็จ:", err);
+    return defaultProducts;
+  }
+}
+
+async function saveProducts(products) {
+  await dbSet("products", products);
 }
 
 function getAverageRating(reviews) {
@@ -92,30 +113,23 @@ function saveCart(cart) {
   updateCartBadge();
 }
 
-function addToCart(productId, qty = 1) {
-  const products = getProducts();
+async function addToCart(productId, qty = 1) {
+  const products = await getProducts();
   const product = products.find(p => p.id === productId);
   if (!product) return;
 
-  if (product.stock <= 0) {
-    alert("ขออภัย สินค้านี้หมดชั่วคราว");
-    return;
-  }
+  if (product.stock <= 0) return alert("ขออภัย สินค้านี้หมดชั่วคราว");
 
   const cart = getCart();
   const existing = cart.find(item => item.productId === productId);
   const currentQty = existing ? existing.qty : 0;
 
   if (currentQty + qty > product.stock) {
-    alert(`ไม่สามารถเพิ่มได้ เนื่องจากสินค้าคงเหลือเพียง ${product.stock} ชิ้น`);
-    return;
+    return alert(`ไม่สามารถเพิ่มได้ เนื่องจากสินค้าคงเหลือเพียง ${product.stock} ชิ้น`);
   }
 
-  if (existing) {
-    existing.qty += qty;
-  } else {
-    cart.push({ productId, qty });
-  }
+  if (existing) existing.qty += qty;
+  else cart.push({ productId, qty });
 
   saveCart(cart);
   alert(`เพิ่ม "${product.name}" ลงตะกร้าเรียบร้อยแล้ว!`);
@@ -131,16 +145,18 @@ function updateCartBadge() {
 }
 
 // --- จัดการคำสั่งซื้อ (Orders) ---
-function getOrders() {
-  return JSON.parse(localStorage.getItem("otop_orders") || "[]");
+async function getOrders() {
+  const data = await dbGet("orders");
+  if (!data) return [];
+  return Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
 }
 
-function saveOrders(orders) {
-  localStorage.setItem("otop_orders", JSON.stringify(orders));
+async function saveOrders(orders) {
+  await dbSet("orders", orders);
 }
 
-// --- ย่อขนาดรูปภาพอัตโนมัติก่อนเก็บลง localStorage ---
-function compressImage(file, maxWidth = 600, quality = 0.75) {
+// --- ย่อขนาดรูปภาพอัตโนมัติ ---
+function compressImage(file, maxWidth = 600, quality = 0.7) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -166,12 +182,14 @@ function compressImage(file, maxWidth = 600, quality = 0.75) {
 }
 
 // --- ระบบสมาชิก (Users & Authentication) ---
-function getUsers() {
-  return JSON.parse(localStorage.getItem("otop_users") || "[]");
+async function getUsers() {
+  const data = await dbGet("users");
+  if (!data) return [];
+  return Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
 }
 
-function saveUsers(users) {
-  localStorage.setItem("otop_users", JSON.stringify(users));
+async function saveUsers(users) {
+  await dbSet("users", users);
 }
 
 function getCurrentUser() {
@@ -188,31 +206,28 @@ function logoutUser() {
   window.location.href = "index.html";
 }
 
-// เพิ่ม/ลบ สินค้าที่ถูกใจ (Wishlist)
-function toggleWishlist(productId) {
+async function toggleWishlist(productId) {
   const current = getCurrentUser();
   if (!current) {
     alert("กรุณาเข้าสู่ระบบเพื่อบันทึกสินค้าที่ถูกใจ");
     window.location.href = "auth.html";
     return;
   }
-  const users = getUsers();
+  const users = await getUsers();
   const idx = users.findIndex(u => u.id === current.id);
   if (idx === -1) return;
 
   if (!users[idx].wishlist) users[idx].wishlist = [];
-  const exists = users[idx].wishlist.includes(productId);
-  if (exists) {
+  if (users[idx].wishlist.includes(productId)) {
     users[idx].wishlist = users[idx].wishlist.filter(id => id !== productId);
   } else {
     users[idx].wishlist.push(productId);
   }
-  saveUsers(users);
+  await saveUsers(users);
   setCurrentUser(users[idx]);
   if (typeof renderProducts === "function") renderProducts();
 }
 
-// อัปเดตปุ่มเข้าสู่ระบบบน Navbar ทุกหน้าอัตโนมัติ
 function renderUserNavbar() {
   const authSlot = document.getElementById("userAuthSlot");
   if (!authSlot) return;
