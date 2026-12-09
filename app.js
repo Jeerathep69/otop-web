@@ -1,4 +1,4 @@
-// ข้อมูลสินค้าเริ่มต้น (พร้อมจำนวนสต็อก)
+// ข้อมูลสินค้าเริ่มต้น (แสดงผลถาวรทุกอุปกรณ์ทั้งคอมและมือถือ)
 const defaultProducts = [
   {
     id: 1,
@@ -47,6 +47,17 @@ const defaultProducts = [
     community: "กลุ่มแม่บ้านเกษตรกรบ้านดู่ อ.เมือง จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80",
     description: "น้ำพริกหนุ่มรสชาติต้นตำรับล้านนา ผลิตจากพริกหนุ่มคัดคุณภาพ ย่างเตาถ่านจนหอมกรุ่น บรรจุภัณฑ์สะอาด เก็บได้นาน พกพาสะดวก",
+    reviews: []
+  },
+  {
+    id: 5,
+    name: "กระเป๋าสานผักตบชวา",
+    category: "ของใช้และของตกแต่ง",
+    price: 450,
+    stock: 20,
+    community: "กลุ่มจักสานบ้านสันทราย อ.แม่จัน จ.เชียงราย",
+    image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80",
+    description: "กระเป๋าสานมือจากเส้นใยผักตบชวาธรรมชาติ ผ่านการตากแห้งและเคลือบกันเชื้อราอย่างดี แข็งแรง ทนทาน น้ำหนักเบา ดีไซน์ร่วมสมัย",
     reviews: []
   }
 ];
@@ -154,7 +165,6 @@ function compressImage(file, maxWidth = 600, quality = 0.75) {
   });
 }
 
-document.addEventListener("DOMContentLoaded", updateCartBadge);
 // --- ระบบสมาชิก (Users & Authentication) ---
 function getUsers() {
   return JSON.parse(localStorage.getItem("otop_users") || "[]");
@@ -228,4 +238,7 @@ function renderUserNavbar() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", renderUserNavbar);
+document.addEventListener("DOMContentLoaded", () => {
+  updateCartBadge();
+  renderUserNavbar();
+});

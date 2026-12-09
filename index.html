@@ -11,7 +11,7 @@
     .hero-section {
       background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
       color: white;
-      padding: 60px 0;
+      padding: 40px 0;
     }
     .product-card {
       border: none;
@@ -23,30 +23,44 @@
       transform: translateY(-5px);
       box-shadow: 0 10px 20px rgba(0,0,0,0.1);
     }
-    .product-img { height: 220px; object-fit: cover; }
+    .product-img { height: 180px; object-fit: cover; }
+    @media (min-width: 768px) {
+      .hero-section { padding: 60px 0; }
+      .product-img { height: 220px; }
+    }
+    /* ปรับขนาดตัวอักษรในการ์ดบนมือถือให้กระชับพอดี 2 คอลัมน์ */
+    @media (max-width: 576px) {
+      .card-title { font-size: 0.95rem; }
+      .community-text { font-size: 0.75rem; }
+      .price-text { font-size: 1rem !important; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Navbar -->
+  <!-- Navbar (แสดงปุ่มสำคัญครบทั้งในคอมและมือถือ) -->
   <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
     <div class="container">
       <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+      
+      <!-- ปุ่มลัดสำหรับมือถือ (แสดงตลอดเวลาไม่ต้องกดเปิดเมนู) -->
+      <div class="d-flex align-items-center gap-2 order-lg-3">
+        <a class="btn btn-outline-light btn-sm position-relative" href="cart.html" title="ตะกร้าสินค้า">
+          🛒 <span class="d-none d-sm-inline">ตะกร้า</span>
+          <span id="cartBadge" class="badge rounded-pill bg-danger" style="display:none;">0</span>
+        </a>
+        <div id="userAuthSlot"></div>
+        <button class="navbar-toggler ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <div class="collapse navbar-collapse order-lg-2" id="navbarNav">
+        <ul class="navbar-nav ms-auto me-lg-3 align-items-lg-center gap-1 mt-2 mt-lg-0">
           <li class="nav-item"><a class="nav-link active" href="index.html">หน้าแรก</a></li>
           <li class="nav-item"><a class="nav-link" href="#products-section">สินค้าทั้งหมด</a></li>
-          <li class="nav-item">
-            <a class="nav-link position-relative" href="cart.html">
-              🛒 ตะกร้า / ติดตามพัสดุ
-              <span id="cartBadge" class="badge rounded-pill bg-danger ms-1" style="display:none;">0</span>
-            </a>
-          </li>
-          <li class="nav-item" id="userAuthSlot"></li>
-          <li class="nav-item"><a class="btn btn-outline-secondary btn-sm px-2 text-light" href="admin.html">⚙️ แอดมิน</a></li>
+          <li class="nav-item"><a class="nav-link" href="cart.html?tab=track">🚚 ติดตามพัสดุ</a></li>
+          <li class="nav-item"><a class="btn btn-outline-secondary btn-sm px-2 text-light mt-1 mt-lg-0" href="admin.html">⚙️ แอดมิน</a></li>
         </ul>
       </div>
     </div>
@@ -55,25 +69,25 @@
   <!-- Hero Banner -->
   <header class="hero-section text-center">
     <div class="container">
-      <h1 class="display-5 fw-bold mb-3">สืบสานภูมิปัญญาท้องถิ่น สินค้า OTOP คุณภาพ</h1>
-      <p class="lead mb-4">คัดสรรผลิตภัณฑ์จากกลุ่มวิสาหกิจชุมชน ส่งตรงถึงมือคุณ เพื่อสนับสนุนเศรษฐกิจฐานรากอย่างยั่งยืน</p>
-      <div class="d-flex justify-content-center gap-3">
-        <a href="#products-section" class="btn btn-warning btn-lg fw-semibold px-4">เลือกชมสินค้าชุมชน</a>
-        <a href="cart.html?tab=track" class="btn btn-outline-light btn-lg px-4">ติดตามสถานะคำสั่งซื้อ</a>
+      <h1 class="h2 display-md-5 fw-bold mb-2">สืบสานภูมิปัญญาท้องถิ่น สินค้า OTOP คุณภาพ</h1>
+      <p class="small lead-md mb-3">คัดสรรผลิตภัณฑ์จากกลุ่มวิสาหกิจชุมชน ส่งตรงถึงมือคุณ เพื่อสนับสนุนเศรษฐกิจฐานรากอย่างยั่งยืน</p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="#products-section" class="btn btn-warning fw-semibold px-3">เลือกชมสินค้าชุมชน</a>
+        <a href="cart.html?tab=track" class="btn btn-outline-light px-3">ติดตามสถานะคำสั่งซื้อ</a>
       </div>
     </div>
   </header>
 
   <!-- Main Content -->
-  <main class="container my-5" id="products-section">
-    <!-- ค้นหา กรองหมวดหมู่ และเรียงลำดับ -->
+  <main class="container my-4 my-md-5" id="products-section">
+    <!-- ค้นหา กรองหมวดหมู่ และเรียงลำดับ (จัดวางให้ใช้งานง่ายทั้งมือถือและคอม) -->
     <div class="card border-0 shadow-sm p-3 mb-4">
-      <div class="row g-3 align-items-center">
-        <div class="col-md-4">
-          <input type="text" id="searchInput" class="form-control" placeholder="🔍 ค้นหาชื่อสินค้า หรือชุมชน...">
+      <div class="row g-2 g-md-3 align-items-center">
+        <div class="col-12 col-md-4">
+          <input type="text" id="searchInput" class="form-control form-control-sm form-control-md-normal" placeholder="🔍 ค้นหาชื่อสินค้า หรือชุมชน...">
         </div>
-        <div class="col-md-3">
-          <select id="categoryFilter" class="form-select">
+        <div class="col-6 col-md-3">
+          <select id="categoryFilter" class="form-select form-select-sm form-select-md-normal">
             <option value="all">หมวดหมู่ทั้งหมด</option>
             <option value="ผ้าและเครื่องแต่งกาย">ผ้าและเครื่องแต่งกาย</option>
             <option value="อาหาร">อาหาร</option>
@@ -81,21 +95,21 @@
             <option value="ของใช้และของตกแต่ง">ของใช้และของตกแต่ง</option>
           </select>
         </div>
-        <div class="col-md-3">
-          <select id="sortFilter" class="form-select">
+        <div class="col-6 col-md-3">
+          <select id="sortFilter" class="form-select form-select-sm form-select-md-normal">
             <option value="default">เรียงตาม: แนะนำ</option>
             <option value="price-asc">ราคา: ต่ำ → สูง</option>
             <option value="price-desc">ราคา: สูง → ต่ำ</option>
           </select>
         </div>
-        <div class="col-md-2 text-md-end">
+        <div class="col-12 col-md-2 text-end">
           <span id="productCount" class="text-muted small fw-semibold">แสดง 0 รายการ</span>
         </div>
       </div>
     </div>
 
-    <!-- รายการสินค้า -->
-    <div class="row g-4" id="productList"></div>
+    <!-- รายการสินค้า (เรียง 2 คอลัมน์ในมือถือ / 4 คอลัมน์ในคอม) -->
+    <div class="row g-2 g-md-4" id="productList"></div>
   </main>
 
   <!-- Footer -->
@@ -140,35 +154,35 @@
       productListEl.innerHTML = filtered.map(product => {
         const isOutOfStock = product.stock <= 0;
         const stockBadge = isOutOfStock
-          ? `<span class="badge bg-danger">สินค้าหมด</span>`
-          : `<span class="badge bg-light text-dark border">คงเหลือ ${product.stock} ชิ้น</span>`;
+          ? `<span class="badge bg-danger">หมด</span>`
+          : `<span class="badge bg-light text-dark border">เหลือ ${product.stock}</span>`;
 
         return `
-          <div class="col-md-6 col-lg-3">
+          <div class="col-6 col-md-4 col-lg-3">
             <div class="card h-100 shadow-sm product-card">
               <div class="position-relative">
                 <img src="${product.image}" class="card-img-top product-img" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=OTOP+Product'">
-                <button class="btn btn-light btn-sm position-absolute top-0 start-0 m-2 rounded-circle shadow-sm"
-  onclick="toggleWishlist(${product.id})" title="ถูกใจสินค้านี้">
-  ${(getCurrentUser()?.wishlist || []).includes(product.id) ? '❤️' : '🤍'}
-</button>
-                <div class="position-absolute top-0 end-0 m-2">${stockBadge}</div>
+                <button class="btn btn-light btn-sm position-absolute top-0 start-0 m-1 m-md-2 rounded-circle shadow-sm"
+                  onclick="toggleWishlist(${product.id})" title="ถูกใจสินค้านี้">
+                  ${(getCurrentUser()?.wishlist || []).includes(product.id) ? '❤️' : '🤍'}
+                </button>
+                <div class="position-absolute top-0 end-0 m-1 m-md-2">${stockBadge}</div>
               </div>
-              <div class="card-body d-flex flex-column">
-                <span class="badge bg-success-subtle text-success mb-2 align-self-start">${product.category}</span>
+              <div class="card-body p-2 p-md-3 d-flex flex-column">
+                <span class="badge bg-success-subtle text-success mb-1 align-self-start" style="font-size: 0.7rem;">${product.category}</span>
                 <h5 class="card-title fw-bold mb-1">
                   <a href="product-detail.html?id=${product.id}" class="text-decoration-none text-dark">${product.name}</a>
                 </h5>
-                <p class="card-text text-muted small mb-2">📍 ${product.community}</p>
-                <p class="small text-warning fw-semibold mb-3">${getAverageRating(product.reviews)}</p>
+                <p class="card-text text-muted community-text mb-1">📍 ${product.community}</p>
+                <p class="small text-warning fw-semibold mb-2">${getAverageRating(product.reviews)}</p>
                 <div class="mt-auto">
                   <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="fs-5 fw-bold text-success">฿${Number(product.price).toLocaleString()}</span>
-                    <a href="product-detail.html?id=${product.id}" class="btn btn-link btn-sm text-decoration-none p-0">รายละเอียด →</a>
+                    <span class="fs-5 price-text fw-bold text-success">฿${Number(product.price).toLocaleString()}</span>
+                    <a href="product-detail.html?id=${product.id}" class="btn btn-link btn-sm text-decoration-none p-0" style="font-size: 0.8rem;">ดูเพิ่ม →</a>
                   </div>
                   <button class="btn ${isOutOfStock ? 'btn-secondary' : 'btn-success'} w-100 btn-sm fw-semibold"
                     ${isOutOfStock ? 'disabled' : ''} onclick="addToCart(${product.id}, 1)">
-                    ${isOutOfStock ? 'สินค้าหมดชั่วคราว' : '🛒 หยิบใส่ตะกร้า'}
+                    ${isOutOfStock ? 'สินค้าหมด' : '🛒 ใส่ตะกร้า'}
                   </button>
                 </div>
               </div>
