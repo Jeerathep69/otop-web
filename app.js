@@ -1,4 +1,3 @@
-// เชื่อมต่อฐานข้อมูลออนไลน์ Firebase Realtime Database ของคุณเรียบร้อยแล้ว
 const DB_URL = "https://otop-web-default-rtdb.asia-southeast1.firebasedatabase.app";
 
 const defaultProducts = [
@@ -10,6 +9,10 @@ const defaultProducts = [
     stock: 15,
     community: "กลุ่มทอผ้าไทลื้อ อ.เชียงของ จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1606760227091-3dd870d97f1d?auto=format&fit=crop&w=800&q=80",
+      "https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "ผ้าทอมือลวดลายโบราณเอกลักษณ์ชาวไทลื้อ ทอด้วยฝ้ายย้อมสีธรรมชาติ เนื้อผ้านุ่ม ระบายอากาศได้ดี เหมาะสำหรับตัดชุดพื้นเมืองหรือเป็นของฝากทรงคุณค่า",
     reviews: [
       { user: "คุณสมชาย", rating: 5, comment: "ลายผ้าละเอียดและประณีตมากครับ สีสวยตรงปก" },
@@ -24,6 +27,9 @@ const defaultProducts = [
     stock: 30,
     community: "วิสาหกิจชุมชนชาดอยแม่สลอง อ.แม่ฟ้าหลวง จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=800&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "ยอดใบชาอู่หลงก้านอ่อนคัดพิเศษจากยอดดอยแม่สลอง ผ่านกระบวนการคั่วอย่างพิถีพิถัน ให้กลิ่นหอมดอกไม้ธรรมชาติ รสชาติชุ่มคอ",
     reviews: [
       { user: "คุณวิชัย", rating: 5, comment: "ชงแล้วกลิ่นหอมฟุ้งทั่วบ้าน รสชาติกลมกล่อมไม่ขมฝาด" }
@@ -37,6 +43,9 @@ const defaultProducts = [
     stock: 8,
     community: "กลุ่มหัตถกรรมเครื่องเคลือบเวียงกาหลง อ.เวียงป่าเป้า จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "เครื่องปั้นดินเผาเนื้อแกร่งเคลือบศิลาดลลวดลายโบราณ เขียนลายด้วยมือทุกชิ้น สืบสานภูมิปัญญาช่างปั้นล้านนากว่า 700 ปี",
     reviews: []
   },
@@ -48,6 +57,9 @@ const defaultProducts = [
     stock: 45,
     community: "กลุ่มแม่บ้านเกษตรกรบ้านดู่ อ.เมือง จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "น้ำพริกหนุ่มรสชาติต้นตำรับล้านนา ผลิตจากพริกหนุ่มคัดคุณภาพ ย่างเตาถ่านจนหอมกรุ่น บรรจุภัณฑ์สะอาด เก็บได้นาน พกพาสะดวก",
     reviews: []
   },
@@ -59,12 +71,101 @@ const defaultProducts = [
     stock: 20,
     community: "กลุ่มจักสานบ้านสันทราย อ.แม่จัน จ.เชียงราย",
     image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80",
+    gallery: [
+      "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=800&q=80"
+    ],
     description: "กระเป๋าสานมือจากเส้นใยผักตบชวาธรรมชาติ ผ่านการตากแห้งและเคลือบกันเชื้อราอย่างดี แข็งแรง ทนทาน น้ำหนักเบา ดีไซน์ร่วมสมัย",
     reviews: []
   }
 ];
 
-// --- ฟังก์ชันเชื่อมต่อฐานข้อมูลออนไลน์ (Cloud Sync) ---
+const defaultShopSettings = {
+  promptpayId: "0999999999",
+  accountName: "กลุ่มวิสาหกิจชุมชน OTOP",
+  lineUrl: "https://line.me",
+  phone: "089-999-9999",
+  adminHash: "ac9689e2272427085e35b9d3e3e8be88cb3d895403347509cc52a57b06bb207f", // SHA-256 ของ admin1234
+  coupons: {
+    "OTOP50": { type: "fixed", value: 50, minSpend: 300 },
+    "OTOP10": { type: "percent", value: 10, minSpend: 500 }
+  }
+};
+
+// --- ระบบแจ้งเตือนแบบ Toast (แทน alert เดิม) ---
+function showToast(message, type = "success") {
+  let container = document.getElementById("globalToastContainer");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "globalToastContainer";
+    container.className = "toast-container position-fixed bottom-0 end-0 p-3";
+    container.style.zIndex = "9999";
+    document.body.appendChild(container);
+  }
+  const bgMap = {
+    success: "bg-success text-white",
+    danger: "bg-danger text-white",
+    warning: "bg-warning text-dark",
+    info: "bg-dark text-white"
+  };
+  const toastEl = document.createElement("div");
+  toastEl.className = `toast align-items-center ${bgMap[type] || bgMap.success} border-0 shadow mb-2`;
+  toastEl.setAttribute("role", "alert");
+  toastEl.innerHTML = `
+    <div class="d-flex">
+      <div class="toast-body fw-semibold">${message}</div>
+      <button type="button" class="btn-close ${type === 'warning' ? '' : 'btn-close-white'} me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  `;
+  container.appendChild(toastEl);
+  if (window.bootstrap) {
+    const toast = new bootstrap.Toast(toastEl, { delay: 3200 });
+    toast.show();
+    toastEl.addEventListener("hidden.bs.toast", () => toastEl.remove());
+  } else {
+    alert(message);
+  }
+}
+
+// --- เข้ารหัสรหัสผ่าน SHA-256 ---
+async function hashPassword(text) {
+  const msgUint8 = new TextEncoder().encode(text);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// --- สร้างรหัส PromptPay QR (มาตรฐาน EMVCo) ---
+function generatePromptPayPayload(target, amount) {
+  const cleanTarget = target.replace(/[^0-9]/g, "");
+  let formattedTarget = "";
+  let subTag = "";
+  if (cleanTarget.length >= 13) {
+    formattedTarget = cleanTarget.slice(0, 13);
+    subTag = "02";
+  } else {
+    formattedTarget = ("0000000000000" + cleanTarget.replace(/^0/, "66")).slice(-13);
+    subTag = "01";
+  }
+  const f = (tag, val) => tag + ("00" + val.length).slice(-2) + val;
+  const merchantInfo = f("00", "A000000677010111") + f(subTag, formattedTarget);
+  let payload = f("00", "01") + f("01", amount > 0 ? "12" : "11") + f("29", merchantInfo) + f("53", "764") + f("58", "TH");
+  if (amount > 0) {
+    payload += f("54", Number(amount).toFixed(2));
+  }
+  payload += "6304";
+  // คำนวณ CRC16-CCITT
+  let crc = 0xFFFF;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) {
+      crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+    }
+  }
+  const crcHex = ("0000" + (crc & 0xFFFF).toString(16).toUpperCase()).slice(-4);
+  return payload + crcHex;
+}
+
+// --- เชื่อมต่อ Firebase Realtime Database ---
 async function dbGet(path) {
   const res = await fetch(`${DB_URL}/${path}.json`);
   return await res.json();
@@ -78,7 +179,24 @@ async function dbSet(path, data) {
   });
 }
 
-// --- จัดการข้อมูลสินค้า ---
+async function getShopSettings() {
+  try {
+    const data = await dbGet("settings");
+    if (!data) {
+      await dbSet("settings", defaultShopSettings);
+      return defaultShopSettings;
+    }
+    return { ...defaultShopSettings, ...data };
+  } catch (e) {
+    return defaultShopSettings;
+  }
+}
+
+async function saveShopSettings(settings) {
+  await dbSet("settings", settings);
+}
+
+// --- จัดการสินค้า ---
 async function getProducts() {
   try {
     const data = await dbGet("products");
@@ -88,7 +206,6 @@ async function getProducts() {
     }
     return Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
   } catch (err) {
-    console.error("โหลดข้อมูลไม่สำเร็จ:", err);
     return defaultProducts;
   }
 }
@@ -118,21 +235,21 @@ async function addToCart(productId, qty = 1) {
   const product = products.find(p => p.id === productId);
   if (!product) return;
 
-  if (product.stock <= 0) return alert("ขออภัย สินค้านี้หมดชั่วคราว");
+  if (product.stock <= 0) return showToast("ขออภัย สินค้านี้หมดชั่วคราว", "danger");
 
   const cart = getCart();
   const existing = cart.find(item => item.productId === productId);
   const currentQty = existing ? existing.qty : 0;
 
   if (currentQty + qty > product.stock) {
-    return alert(`ไม่สามารถเพิ่มได้ เนื่องจากสินค้าคงเหลือเพียง ${product.stock} ชิ้น`);
+    return showToast(`ไม่สามารถเพิ่มได้ สินค้าคงเหลือเพียง ${product.stock} ชิ้น`, "warning");
   }
 
   if (existing) existing.qty += qty;
   else cart.push({ productId, qty });
 
   saveCart(cart);
-  alert(`เพิ่ม "${product.name}" ลงตะกร้าเรียบร้อยแล้ว!`);
+  showToast(`🛒 เพิ่ม "${product.name}" ลงตะกร้าแล้ว!`, "success");
 }
 
 function updateCartBadge() {
@@ -144,7 +261,7 @@ function updateCartBadge() {
   badge.style.display = totalItems > 0 ? "inline-block" : "none";
 }
 
-// --- จัดการคำสั่งซื้อ (Orders) ---
+// --- จัดการคำสั่งซื้อ ---
 async function getOrders() {
   const data = await dbGet("orders");
   if (!data) return [];
@@ -156,7 +273,7 @@ async function saveOrders(orders) {
 }
 
 // --- ย่อขนาดรูปภาพอัตโนมัติ ---
-function compressImage(file, maxWidth = 600, quality = 0.7) {
+function compressImage(file, maxWidth = 650, quality = 0.72) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -181,7 +298,7 @@ function compressImage(file, maxWidth = 600, quality = 0.7) {
   });
 }
 
-// --- ระบบสมาชิก (Users & Authentication) ---
+// --- ระบบสมาชิก ---
 async function getUsers() {
   const data = await dbGet("users");
   if (!data) return [];
@@ -202,15 +319,15 @@ function setCurrentUser(user) {
 
 function logoutUser() {
   localStorage.removeItem("otop_current_user");
-  alert("ออกจากระบบเรียบร้อยแล้ว");
-  window.location.href = "index.html";
+  showToast("ออกจากระบบเรียบร้อยแล้ว", "info");
+  setTimeout(() => { window.location.href = "index.html"; }, 600);
 }
 
 async function toggleWishlist(productId) {
   const current = getCurrentUser();
   if (!current) {
-    alert("กรุณาเข้าสู่ระบบเพื่อบันทึกสินค้าที่ถูกใจ");
-    window.location.href = "auth.html";
+    showToast("กรุณาเข้าสู่ระบบเพื่อบันทึกสินค้าที่ถูกใจ", "warning");
+    setTimeout(() => { window.location.href = "auth.html"; }, 800);
     return;
   }
   const users = await getUsers();
@@ -218,10 +335,13 @@ async function toggleWishlist(productId) {
   if (idx === -1) return;
 
   if (!users[idx].wishlist) users[idx].wishlist = [];
-  if (users[idx].wishlist.includes(productId)) {
+  const exists = users[idx].wishlist.includes(productId);
+  if (exists) {
     users[idx].wishlist = users[idx].wishlist.filter(id => id !== productId);
+    showToast("นำออกจากรายการโปรดแล้ว", "info");
   } else {
     users[idx].wishlist.push(productId);
+    showToast("❤️ บันทึกลงสินค้าที่ถูกใจแล้ว", "success");
   }
   await saveUsers(users);
   setCurrentUser(users[idx]);
@@ -253,7 +373,30 @@ function renderUserNavbar() {
   }
 }
 
+// --- ปุ่มติดต่อร้านค้าลอยมุมขวาล่าง ---
+async function renderFloatingContact() {
+  if (window.location.pathname.includes("admin.html")) return;
+  const settings = await getShopSettings();
+  const btn = document.createElement("div");
+  btn.style.cssText = "position:fixed; bottom:75px; right:18px; z-index:999;";
+  btn.innerHTML = `
+    <div class="dropdown dropup">
+      <button class="btn btn-success rounded-circle shadow-lg d-flex align-items-center justify-content-center" 
+        style="width:52px; height:52px; font-size:22px;" data-bs-toggle="dropdown" title="ติดต่อสอบถามร้านค้า">
+        💬
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow border-0 mb-2">
+        <li class="px-3 py-1 small text-muted fw-bold">ติดต่อสอบถามชุมชน</li>
+        <li><a class="dropdown-item" href="${settings.lineUrl}" target="_blank">💚 แชทผ่าน LINE</a></li>
+        <li><a class="dropdown-item" href="tel:${settings.phone}">📞 โทร: ${settings.phone}</a></li>
+      </ul>
+    </div>
+  `;
+  document.body.appendChild(btn);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   updateCartBadge();
   renderUserNavbar();
+  renderFloatingContact();
 });

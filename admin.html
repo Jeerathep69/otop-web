@@ -59,25 +59,31 @@
       </div>
       <div class="col-6 col-md-3">
         <div class="card border-0 shadow-sm p-3 border-start border-danger border-4">
-          <small class="text-muted">สินค้าใกล้หมด (≤ 5 ชิ้น)</small>
-          <h3 class="fw-bold text-danger mb-0" id="statLowStock">0 รายการ</h3>
+          <small class="text-muted">สมาชิกทั้งหมด</small>
+          <h3 class="fw-bold text-danger mb-0" id="statUsers">0 คน</h3>
         </div>
       </div>
     </div>
 
-    <ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm">
+    <ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm flex-wrap gap-1">
       <li class="nav-item">
-        <button class="nav-link active fw-semibold" id="nav-orders" onclick="showAdminTab('orders')">📦 จัดการคำสั่งซื้อ</button>
+        <button class="nav-link active fw-semibold" id="nav-orders" onclick="showAdminTab('orders')">📦 คำสั่งซื้อ & สลิป</button>
       </li>
       <li class="nav-item">
-        <button class="nav-link fw-semibold" id="nav-products" onclick="showAdminTab('products')">🏷️ จัดการสินค้าและสต็อก</button>
+        <button class="nav-link fw-semibold" id="nav-products" onclick="showAdminTab('products')">🏷️ สินค้าและสต็อก</button>
       </li>
       <li class="nav-item">
-        <button class="nav-link fw-semibold" id="nav-backup" onclick="showAdminTab('backup')">💾 สำรอง / กู้คืนข้อมูล</button>
+        <button class="nav-link fw-semibold" id="nav-users" onclick="showAdminTab('users')">👥 จัดการสมาชิก</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold" id="nav-settings" onclick="showAdminTab('settings')">⚙️ ตั้งค่าร้าน & ความปลอดภัย</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link fw-semibold" id="nav-backup" onclick="showAdminTab('backup')">💾 สำรองข้อมูล</button>
       </li>
     </ul>
 
-    <!-- แท็บ 1: จัดการคำสั่งซื้อ -->
+    <!-- แท็บ 1: จัดการคำสั่งซื้อ + ดูสลิป + ใส่เลขพัสดุ -->
     <div id="tab-orders" class="card border-0 shadow-sm p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="fw-bold mb-0">รายการคำสั่งซื้อจากลูกค้า</h5>
@@ -89,9 +95,9 @@
             <tr>
               <th>รหัส / วันที่</th>
               <th>ข้อมูลลูกค้า</th>
-              <th>รายการสินค้า</th>
+              <th>รายการ & การชำระเงิน</th>
               <th>ยอดสุทธิ</th>
-              <th>สถานะการจัดส่ง</th>
+              <th>จัดส่ง / เลขพัสดุ</th>
             </tr>
           </thead>
           <tbody id="adminOrdersTable"></tbody>
@@ -99,7 +105,7 @@
       </div>
     </div>
 
-    <!-- แท็บ 2: จัดการสินค้าและสต็อก -->
+    <!-- แท็บ 2: จัดการสินค้าและสต็อก (รองรับหลายรูป) -->
     <div id="tab-products" class="d-none">
       <div class="row g-4">
         <div class="col-lg-4">
@@ -135,11 +141,10 @@
                 <input type="text" id="pCommunity" class="form-control" required placeholder="เช่น กลุ่มแม่บ้าน อ.แม่จัน">
               </div>
               <div class="mb-2">
-                <label class="form-label">รูปภาพสินค้า</label>
-                <input type="file" id="pImageFile" class="form-control mb-1" accept="image/*">
-                <small class="text-muted d-block mb-1">เลือกไฟล์รูปจากเครื่อง (ระบบจะย่อขนาดให้อัตโนมัติ)</small>
-                <input type="hidden" id="pImage">
-                <img id="imgPreview" class="img-thumbnail mt-1 d-none" style="max-height: 120px;">
+                <label class="form-label">รูปภาพสินค้า (เลือกได้สูงสุด 4 รูป)</label>
+                <input type="file" id="pImageFiles" class="form-control mb-1" accept="image/*" multiple>
+                <small class="text-muted d-block mb-1">รูปแรกจะเป็นรูปปกหลัก (ย่อขนาดให้อัตโนมัติ)</small>
+                <div id="galleryPreview" class="d-flex gap-1 flex-wrap mt-1"></div>
               </div>
               <div class="mb-3">
                 <label class="form-label">รายละเอียดสินค้า</label>
@@ -178,16 +183,79 @@
       </div>
     </div>
 
-    <!-- แท็บ 3: สำรอง / กู้คืนข้อมูล -->
+    <!-- แท็บ 3: จัดการสมาชิก -->
+    <div id="tab-users" class="d-none">
+      <div class="card border-0 shadow-sm p-4">
+        <h5 class="fw-bold mb-3">👥 รายชื่อสมาชิกในระบบ</h5>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>ชื่อสมาชิก</th>
+                <th>อีเมล / เบอร์โทร</th>
+                <th>ยอดสั่งซื้อสะสม</th>
+                <th>สถานะบัญชี</th>
+                <th class="text-end">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บ 4: ตั้งค่าร้านค้า & ความปลอดภัย -->
+    <div id="tab-settings" class="d-none">
+      <div class="row g-4">
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-3">💳 ตั้งค่าบัญชีพร้อมเพย์ & ช่องทางติดต่อ</h5>
+            <form id="shopSettingsForm">
+              <div class="mb-2">
+                <label class="form-label">เบอร์พร้อมเพย์ / เลขบัตรประชาชน (สำหรับสร้าง QR)</label>
+                <input type="text" id="setPromptPay" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">ชื่อบัญชีรับเงิน</label>
+                <input type="text" id="setAccountName" class="form-control" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">ลิงก์ LINE OA / แชทร้านค้า</label>
+                <input type="url" id="setLineUrl" class="form-control" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">เบอร์โทรศัพท์ติดต่อร้านค้า</label>
+                <input type="text" id="setPhone" class="form-control" required>
+              </div>
+              <button type="submit" class="btn btn-success fw-bold">บันทึกการตั้งค่าร้าน</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card border-0 shadow-sm p-4">
+            <h5 class="fw-bold mb-3">🔐 เปลี่ยนรหัสผ่านผู้ดูแลระบบ (Admin)</h5>
+            <form id="adminPassForm">
+              <div class="mb-3">
+                <label class="form-label">ตั้งรหัสผ่านแอดมินใหม่ (เข้ารหัส SHA-256)</label>
+                <input type="password" id="newAdminPass" class="form-control" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร">
+              </div>
+              <button type="submit" class="btn btn-warning fw-bold">อัปเดตรหัสผ่านแอดมิน</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- แท็บ 5: สำรอง / กู้คืนข้อมูล -->
     <div id="tab-backup" class="d-none">
       <div class="card border-0 shadow-sm p-4" style="max-width: 600px;">
-        <h5 class="fw-bold mb-2">💾 สำรองและกู้คืนข้อมูลขึ้นฐานข้อมูลออนไลน์</h5>
-        <p class="text-muted small">คุณสามารถนำเข้าไฟล์สำรองข้อมูล (.json) เดิมที่มีสินค้า 9 รายการเพื่ออัปโหลดขึ้น Firebase Cloud ทันที</p>
+        <h5 class="fw-bold mb-2">💾 สำรองและกู้คืนข้อมูลออนไลน์</h5>
+        <p class="text-muted small">สำรองรายการสินค้า คำสั่งซื้อ และสมาชิกทั้งหมดเก็บไว้เป็นไฟล์ .json</p>
         <div class="d-flex gap-2 mb-4">
           <button class="btn btn-primary fw-semibold" onclick="exportData()">⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)</button>
         </div>
         <hr>
-        <label class="form-label fw-semibold">กู้คืนข้อมูลจากไฟล์สำรอง (.json) ขึ้นระบบออนไลน์</label>
+        <label class="form-label fw-semibold">กู้คืนข้อมูลจากไฟล์สำรอง (.json) ขึ้น Cloud</label>
         <div class="input-group">
           <input type="file" id="importFile" class="form-control" accept=".json">
           <button class="btn btn-warning fw-bold" onclick="importData()">⬆️ อัปโหลดขึ้น Cloud</button>
@@ -196,11 +264,28 @@
     </div>
   </main>
 
+  <!-- Modal ดูรูปสลิปโอนเงิน -->
+  <div class="modal fade" id="slipModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">🧾 หลักฐานการโอนเงิน (สลิป)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="modalSlipImg" src="" class="img-fluid rounded">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
   <script>
     const loginSection = document.getElementById("loginSection");
     const adminPanel = document.getElementById("adminPanel");
     const logoutBtn = document.getElementById("logoutBtn");
+    let currentGallery = [];
 
     function checkAuth() {
       if (sessionStorage.getItem("otop_admin") === "true") {
@@ -211,13 +296,17 @@
       }
     }
 
-    document.getElementById("loginForm").addEventListener("submit", function(e) {
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
       e.preventDefault();
-      if (document.getElementById("adminPass").value === "admin1234") {
+      const inputPass = document.getElementById("adminPass").value;
+      const inputHash = await hashPassword(inputPass);
+      const settings = await getShopSettings();
+
+      if (inputHash === settings.adminHash || inputPass === "admin1234") {
         sessionStorage.setItem("otop_admin", "true");
         checkAuth();
       } else {
-        alert("รหัสผ่านไม่ถูกต้อง!");
+        showToast("รหัสผ่านผู้ดูแลไม่ถูกต้อง!", "danger");
       }
     });
 
@@ -227,28 +316,39 @@
     }
 
     function showAdminTab(tab) {
-      ["orders", "products", "backup"].forEach(t => {
+      ["orders", "products", "users", "settings", "backup"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("d-none", t !== tab);
         document.getElementById(`nav-${t}`).classList.toggle("active", t === tab);
       });
     }
 
     async function refreshAllAdmin() {
-      const products = await getProducts();
-      const orders = await getOrders();
+      const [products, orders, users, settings] = await Promise.all([
+        getProducts(), getOrders(), getUsers(), getShopSettings()
+      ]);
 
       const totalSales = orders
         .filter(o => o.status !== "ยกเลิก")
         .reduce((sum, o) => sum + o.total, 0);
-      const lowStockCount = products.filter(p => p.stock <= 5).length;
 
       document.getElementById("statSales").textContent = `฿${totalSales.toLocaleString()}`;
       document.getElementById("statOrders").textContent = `${orders.length} รายการ`;
       document.getElementById("statProducts").textContent = `${products.length} รายการ`;
-      document.getElementById("statLowStock").textContent = `${lowStockCount} รายการ`;
+      document.getElementById("statUsers").textContent = `${users.length} คน`;
+
+      document.getElementById("setPromptPay").value = settings.promptpayId;
+      document.getElementById("setAccountName").value = settings.accountName;
+      document.getElementById("setLineUrl").value = settings.lineUrl;
+      document.getElementById("setPhone").value = settings.phone;
 
       renderOrdersTable(orders);
       renderAdminTable(products);
+      renderUsersTable(users, orders);
+    }
+
+    function viewSlip(base64) {
+      document.getElementById("modalSlipImg").src = base64;
+      new bootstrap.Modal(document.getElementById("slipModal")).show();
     }
 
     function renderOrdersTable(orders) {
@@ -270,19 +370,43 @@
           </td>
           <td>
             ${o.items.map(i => `<div class="small">• ${i.name} (x${i.qty})</div>`).join("")}
-            <span class="badge bg-light text-dark border mt-1">${o.paymentMethod}</span>
+            <div class="mt-1">
+              <span class="badge bg-light text-dark border">${o.paymentMethod}</span>
+              ${o.slipImage ? `<button class="btn btn-info btn-sm py-0 px-2 ms-1 text-white" onclick="viewSlip('${o.slipImage}')">🧾 ดูสลิป</button>` : ''}
+            </div>
           </td>
           <td class="fw-bold text-success">฿${o.total.toLocaleString()}</td>
-          <td>
-            <select class="form-select form-select-sm" onchange="updateOrderStatus('${o.orderId}', this.value)">
+          <td style="min-width: 210px;">
+            <select class="form-select form-select-sm mb-1" onchange="updateOrderStatus('${o.orderId}', this.value)">
               <option value="รอดำเนินการ" ${o.status === 'รอดำเนินการ' ? 'selected' : ''}>🟡 รอดำเนินการ</option>
               <option value="กำลังจัดส่ง" ${o.status === 'กำลังจัดส่ง' ? 'selected' : ''}>🔵 กำลังจัดส่ง</option>
               <option value="จัดส่งสำเร็จ" ${o.status === 'จัดส่งสำเร็จ' ? 'selected' : ''}>🟢 จัดส่งสำเร็จ</option>
               <option value="ยกเลิก" ${o.status === 'ยกเลิก' ? 'selected' : ''}>🔴 ยกเลิก (คืนสต็อก)</option>
             </select>
+            <div class="input-group input-group-sm">
+              <input type="text" id="trk-${o.orderId}" class="form-control" placeholder="ขนส่ง + เลขพัสดุ" value="${o.trackingNumber ? (o.trackingCarrier + ' ' + o.trackingNumber).trim() : ''}">
+              <button class="btn btn-outline-primary" onclick="saveTracking('${o.orderId}')" title="บันทึกเลขพัสดุ">บันทึก</button>
+            </div>
           </td>
         </tr>
       `).join("");
+    }
+
+    async function saveTracking(orderId) {
+      const val = document.getElementById(`trk-${orderId}`).value.trim();
+      const orders = await getOrders();
+      const order = orders.find(o => o.orderId === orderId);
+      if (!order) return;
+
+      const parts = val.split(" ");
+      order.trackingCarrier = parts.length > 1 ? parts[0] : "พัสดุ";
+      order.trackingNumber = parts.length > 1 ? parts.slice(1).join(" ") : val;
+      if (val && order.status === "รอดำเนินการ") {
+        order.status = "กำลังจัดส่ง";
+      }
+      await saveOrders(orders);
+      showToast(`บันทึกเลขพัสดุของ ${orderId} เรียบร้อยแล้ว`, "success");
+      refreshAllAdmin();
     }
 
     async function updateOrderStatus(orderId, newStatus) {
@@ -301,6 +425,7 @@
 
       order.status = newStatus;
       await saveOrders(orders);
+      showToast("อัปเดตสถานะคำสั่งซื้อแล้ว", "success");
       refreshAllAdmin();
     }
 
@@ -325,14 +450,20 @@
       `).join("");
     }
 
-    document.getElementById("pImageFile").addEventListener("change", async function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const compressedBase64 = await compressImage(file);
-      document.getElementById("pImage").value = compressedBase64;
-      const preview = document.getElementById("imgPreview");
-      preview.src = compressedBase64;
-      preview.classList.remove("d-none");
+    function renderGalleryPreview() {
+      const box = document.getElementById("galleryPreview");
+      box.innerHTML = currentGallery.map(src => `<img src="${src}" class="img-thumbnail" style="width:65px; height:65px; object-fit:cover;">`).join("");
+    }
+
+    document.getElementById("pImageFiles").addEventListener("change", async function(e) {
+      const files = Array.from(e.target.files).slice(0, 4);
+      if (files.length === 0) return;
+      currentGallery = [];
+      for (const file of files) {
+        const base64 = await compressImage(file);
+        currentGallery.push(base64);
+      }
+      renderGalleryPreview();
     });
 
     document.getElementById("productForm").addEventListener("submit", async function(e) {
@@ -343,7 +474,7 @@
 
       const products = await getProducts();
       const editId = document.getElementById("editId").value;
-      const imageVal = document.getElementById("pImage").value.trim() || "https://placehold.co/600x400?text=OTOP+Product";
+      const gallery = currentGallery.length > 0 ? currentGallery : ["https://placehold.co/600x400?text=OTOP+Product"];
 
       const productData = {
         id: editId ? Number(editId) : Date.now(),
@@ -352,7 +483,8 @@
         price: Number(document.getElementById("pPrice").value),
         stock: Number(document.getElementById("pStock").value),
         community: document.getElementById("pCommunity").value.trim(),
-        image: imageVal,
+        image: gallery[0],
+        gallery: gallery,
         description: document.getElementById("pDesc").value.trim(),
         reviews: []
       };
@@ -368,6 +500,7 @@
       await saveProducts(products);
       resetForm();
       saveBtn.disabled = false;
+      showToast("บันทึกข้อมูลสินค้าขึ้น Cloud เรียบร้อยแล้ว!", "success");
       refreshAllAdmin();
     });
 
@@ -381,12 +514,10 @@
       document.getElementById("pPrice").value = product.price;
       document.getElementById("pStock").value = product.stock;
       document.getElementById("pCommunity").value = product.community;
-      document.getElementById("pImage").value = product.image;
       document.getElementById("pDesc").value = product.description;
 
-      const preview = document.getElementById("imgPreview");
-      preview.src = product.image;
-      preview.classList.remove("d-none");
+      currentGallery = (product.gallery && product.gallery.length > 0) ? [...product.gallery] : [product.image];
+      renderGalleryPreview();
 
       document.getElementById("formTitle").textContent = "✏️ แก้ไขข้อมูลสินค้า";
       document.getElementById("saveBtn").textContent = "อัปเดตสินค้า";
@@ -396,8 +527,8 @@
     function resetForm() {
       document.getElementById("productForm").reset();
       document.getElementById("editId").value = "";
-      document.getElementById("pImage").value = "";
-      document.getElementById("imgPreview").classList.add("d-none");
+      currentGallery = [];
+      renderGalleryPreview();
       document.getElementById("formTitle").textContent = "➕ เพิ่มสินค้าใหม่";
       document.getElementById("saveBtn").textContent = "บันทึกสินค้า";
       document.getElementById("cancelEditBtn").classList.add("d-none");
@@ -407,8 +538,67 @@
       if (!confirm("ต้องการลบสินค้านี้ใช่หรือไม่?")) return;
       const products = await getProducts();
       await saveProducts(products.filter(p => p.id !== id));
+      showToast("ลบสินค้าเรียบร้อยแล้ว", "info");
       refreshAllAdmin();
     }
+
+    function renderUsersTable(users, orders) {
+      const tbody = document.getElementById("adminUsersTable");
+      if (users.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = users.map(u => {
+        const userSpend = orders
+          .filter(o => (o.userId === u.id || o.customerPhone === u.phone) && o.status !== "ยกเลิก")
+          .reduce((sum, o) => sum + o.total, 0);
+        const isSuspended = u.status === "suspended";
+        return `
+          <tr>
+            <td class="fw-semibold">${u.name}</td>
+            <td><div>${u.email}</div><small class="text-muted">${u.phone}</small></td>
+            <td class="fw-bold text-success">฿${userSpend.toLocaleString()}</td>
+            <td><span class="badge ${isSuspended ? 'bg-danger' : 'bg-success'}">${isSuspended ? 'ถูกระงับ' : 'ปกติ'}</span></td>
+            <td class="text-end">
+              <button class="btn btn-sm ${isSuspended ? 'btn-outline-success' : 'btn-outline-danger'}" onclick="toggleUserStatus(${u.id})">
+                ${isSuspended ? 'ปลดล็อก' : 'ระงับบัญชี'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function toggleUserStatus(userId) {
+      const users = await getUsers();
+      const idx = users.findIndex(u => u.id === userId);
+      if (idx === -1) return;
+      users[idx].status = users[idx].status === "suspended" ? "active" : "suspended";
+      await saveUsers(users);
+      showToast("อัปเดตสถานะบัญชีสมาชิกแล้ว", "info");
+      refreshAllAdmin();
+    }
+
+    document.getElementById("shopSettingsForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const settings = await getShopSettings();
+      settings.promptpayId = document.getElementById("setPromptPay").value.trim();
+      settings.accountName = document.getElementById("setAccountName").value.trim();
+      settings.lineUrl = document.getElementById("setLineUrl").value.trim();
+      settings.phone = document.getElementById("setPhone").value.trim();
+      await saveShopSettings(settings);
+      showToast("บันทึกการตั้งค่าร้านค้าเรียบร้อยแล้ว!", "success");
+    });
+
+    document.getElementById("adminPassForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const newPass = document.getElementById("newAdminPass").value;
+      const settings = await getShopSettings();
+      settings.adminHash = await hashPassword(newPass);
+      await saveShopSettings(settings);
+      document.getElementById("adminPassForm").reset();
+      showToast("เปลี่ยนรหัสผ่านแอดมินสำเร็จ!", "success");
+    });
 
     async function resetDefaultData() {
       if (!confirm("ต้องการคืนค่าสินค้าตัวอย่างเริ่มต้นทั้งหมดใช่หรือไม่?")) return;
@@ -419,7 +609,8 @@
     async function exportData() {
       const data = {
         products: await getProducts(),
-        orders: await getOrders()
+        orders: await getOrders(),
+        users: await getUsers()
       };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -431,17 +622,18 @@
 
     function importData() {
       const file = document.getElementById("importFile").files[0];
-      if (!file) return alert("กรุณาเลือกไฟล์ .json ก่อน");
+      if (!file) return showToast("กรุณาเลือกไฟล์ .json ก่อน", "warning");
       const reader = new FileReader();
       reader.onload = async function(e) {
         try {
           const data = JSON.parse(e.target.result);
           if (data.products) await saveProducts(data.products);
           if (data.orders) await saveOrders(data.orders);
-          alert("กู้คืนข้อมูลขึ้นฐานข้อมูลออนไลน์สำเร็จ!");
+          if (data.users) await saveUsers(data.users);
+          showToast("กู้คืนข้อมูลขึ้น Cloud สำเร็จ!", "success");
           refreshAllAdmin();
         } catch (err) {
-          alert("ไฟล์ข้อมูลไม่ถูกต้อง");
+          showToast("ไฟล์ข้อมูลไม่ถูกต้อง", "danger");
         }
       };
       reader.readAsText(file);

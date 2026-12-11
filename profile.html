@@ -105,11 +105,11 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
   <script>
     const user = getCurrentUser();
     if (!user) {
-      alert("กรุณาเข้าสู่ระบบก่อนใช้งานหน้านี้");
       window.location.href = "auth.html";
     }
 
@@ -142,7 +142,7 @@
       await saveUsers(users);
       setCurrentUser(users[idx]);
       document.getElementById("sideUserName").textContent = users[idx].name;
-      alert("บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว!");
+      showToast("บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว!", "success");
     });
 
     document.getElementById("changePasswordForm").addEventListener("submit", async function(e) {
@@ -150,18 +150,20 @@
       const oldPass = document.getElementById("oldPass").value;
       const newPass = document.getElementById("newPass").value;
       const confirmPass = document.getElementById("confirmNewPass").value;
+      const hashedOld = await hashPassword(oldPass);
 
-      if (oldPass !== user.password) return alert("รหัสผ่านปัจจุบันไม่ถูกต้อง");
-      if (newPass !== confirmPass) return alert("รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน");
+      if (hashedOld !== user.password && oldPass !== user.password) return showToast("รหัสผ่านปัจจุบันไม่ถูกต้อง", "danger");
+      if (newPass !== confirmPass) return showToast("รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน", "warning");
 
       const users = await getUsers();
       const idx = users.findIndex(u => u.id === user.id);
-      users[idx].password = newPass;
+      const hashedNew = await hashPassword(newPass);
+      users[idx].password = hashedNew;
       await saveUsers(users);
       setCurrentUser(users[idx]);
-      user.password = newPass;
+      user.password = hashedNew;
       document.getElementById("changePasswordForm").reset();
-      alert("เปลี่ยนรหัสผ่านสำเร็จ!");
+      showToast("เปลี่ยนรหัสผ่านสำเร็จ!", "success");
     });
 
     async function renderMyOrders() {
@@ -191,6 +193,7 @@
             </div>
             <span class="badge ${badgeColor[o.status] || 'bg-secondary'}">${o.status}</span>
           </div>
+          ${o.trackingNumber ? `<div class="alert alert-info py-1 px-2 small mb-2">🚚 <strong>${o.trackingCarrier || 'ขนส่ง'}:</strong> <code>${o.trackingNumber}</code></div>` : ''}
           <div class="small text-secondary mb-2">
             ${o.items.map(i => `<div>• ${i.name} x ${i.qty} (฿${(i.price * i.qty).toLocaleString()})</div>`).join("")}
           </div>
@@ -217,6 +220,7 @@
 
       order.status = "ยกเลิก";
       await saveOrders(orders);
+      showToast("ยกเลิกคำสั่งซื้อและคืนสต็อกแล้ว", "info");
       renderMyOrders();
     }
 

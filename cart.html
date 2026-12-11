@@ -35,7 +35,11 @@
     <div id="section-cart" class="row g-4">
       <div class="col-lg-7">
         <div class="card border-0 shadow-sm p-4">
-          <h4 class="fw-bold mb-3">รายการสินค้าในตะกร้า</h4>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h4 class="fw-bold mb-0">รายการสินค้าในตะกร้า</h4>
+          </div>
+          <!-- แถบแจ้งเตือนโปรโมชันส่งฟรี -->
+          <div id="freeShippingAlert" class="alert alert-success py-2 small mb-3"></div>
           <div id="cartItemsContainer"></div>
         </div>
       </div>
@@ -52,20 +56,42 @@
               <label class="form-label">เบอร์โทรศัพท์ติดต่อ</label>
               <input type="tel" id="custPhone" class="form-control" required placeholder="เช่น 0812345678">
             </div>
-            <div class="mb-2">
+            <div class="mb-3">
               <label class="form-label">ที่อยู่จัดส่ง</label>
               <textarea id="custAddress" class="form-control" rows="2" required placeholder="บ้านเลขที่ ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
             </div>
+
+            <!-- ช่องโค้ดส่วนลด -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">โค้ดส่วนลด (ลองใช้: <code>OTOP50</code> หรือ <code>OTOP10</code>)</label>
+              <div class="input-group input-group-sm">
+                <input type="text" id="couponInput" class="form-control text-uppercase" placeholder="กรอกโค้ดส่วนลด">
+                <button type="button" class="btn btn-outline-success fw-semibold" onclick="applyCoupon()">ใช้โค้ด</button>
+              </div>
+              <small id="couponMessage" class="d-block mt-1"></small>
+            </div>
+
             <div class="mb-3">
               <label class="form-label">ช่องทางการชำระเงิน</label>
               <select id="paymentMethod" class="form-select" onchange="togglePaymentInfo()">
                 <option value="เก็บเงินปลายทาง (COD)">เก็บเงินปลายทาง (COD)</option>
-                <option value="โอนเงินผ่านพร้อมเพย์ / ธนาคาร">โอนเงินผ่านพร้อมเพย์ / ธนาคาร</option>
+                <option value="โอนเงินผ่านพร้อมเพย์ / QR Code">โอนเงินผ่านพร้อมเพย์ / QR Code</option>
               </select>
-              <div id="promptpayBox" class="alert alert-info mt-2 small d-none">
-                <strong>บัญชีวิสาหกิจชุมชน OTOP:</strong><br>
-                พร้อมเพย์: <code>099-999-9999</code> (ชื่อบัญชี: กลุ่มวิสาหกิจชุมชน OTOP)<br>
-                *กรุณาเก็บสลิปไว้แจ้งเจ้าหน้าที่เมื่อจัดส่ง
+
+              <!-- กล่อง QR Code พร้อมเพย์ + แนบสลิป -->
+              <div id="promptpayBox" class="card bg-light border-info mt-3 p-3 text-center d-none">
+                <h6 class="fw-bold text-primary mb-1">สแกน QR Code เพื่อชำระเงิน</h6>
+                <small class="text-muted mb-2" id="ppAccountText">กำลังโหลดข้อมูลพร้อมเพย์...</small>
+                <div class="my-2">
+                  <img id="promptpayQrImg" src="" alt="PromptPay QR" class="img-thumbnail bg-white p-2" style="width: 190px; height: 190px;">
+                </div>
+                <div class="fw-bold text-success mb-2" id="qrAmountLabel">ยอดโอน: ฿0</div>
+                <div class="text-start mt-2">
+                  <label class="form-label small fw-bold text-danger">* แนบหลักฐานการโอนเงิน (สลิป):</label>
+                  <input type="file" id="slipFileInput" class="form-control form-control-sm" accept="image/*">
+                  <input type="hidden" id="slipBase64">
+                  <img id="slipPreview" class="img-thumbnail mt-2 d-none" style="max-height: 130px;">
+                </div>
               </div>
             </div>
 
@@ -73,6 +99,10 @@
               <div class="d-flex justify-content-between mb-1">
                 <span>ค่าสินค้า:</span>
                 <span id="subtotalText">฿0</span>
+              </div>
+              <div class="d-flex justify-content-between mb-1 text-danger" id="discountRow" style="display:none !important;">
+                <span>ส่วนลดคูปอง:</span>
+                <span id="discountText">-฿0</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
                 <span>ค่าจัดส่ง:</span>
@@ -105,6 +135,10 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
   <script>
+    let appliedCoupon = null;
+    let currentGrandTotal = 0;
+    let currentSubtotal = 0;
+
     function switchTab(tab) {
       document.getElementById("section-cart").classList.toggle("d-none", tab !== "cart");
       document.getElementById("section-track").classList.toggle("d-none", tab !== "track");
@@ -113,18 +147,71 @@
       if (tab === "track") searchOrders();
     }
 
-    function togglePaymentInfo() {
+    async function togglePaymentInfo() {
       const method = document.getElementById("paymentMethod").value;
-      document.getElementById("promptpayBox").classList.toggle("d-none", method !== "โอนเงินผ่านพร้อมเพย์ / ธนาคาร");
+      const box = document.getElementById("promptpayBox");
+      const isTransfer = method === "โอนเงินผ่านพร้อมเพย์ / QR Code";
+      box.classList.toggle("d-none", !isTransfer);
+      if (isTransfer) {
+        await updatePromptPayQR();
+      }
+    }
+
+    async function updatePromptPayQR() {
+      const settings = await getShopSettings();
+      document.getElementById("ppAccountText").textContent = `พร้อมเพย์: ${settings.promptpayId} (${settings.accountName})`;
+      document.getElementById("qrAmountLabel").textContent = `ยอดโอน: ฿${currentGrandTotal.toLocaleString()}`;
+      const payload = generatePromptPayPayload(settings.promptpayId, currentGrandTotal);
+      document.getElementById("promptpayQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(payload)}`;
+    }
+
+    document.getElementById("slipFileInput").addEventListener("change", async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const base64 = await compressImage(file, 550, 0.7);
+      document.getElementById("slipBase64").value = base64;
+      const preview = document.getElementById("slipPreview");
+      preview.src = base64;
+      preview.classList.remove("d-none");
+      showToast("แนบรูปสลิปเรียบร้อยแล้ว", "success");
+    });
+
+    async function applyCoupon() {
+      const code = document.getElementById("couponInput").value.trim().toUpperCase();
+      const msgEl = document.getElementById("couponMessage");
+      if (!code) return;
+
+      const settings = await getShopSettings();
+      const coupon = settings.coupons ? settings.coupons[code] : null;
+      if (!coupon) {
+        appliedCoupon = null;
+        msgEl.className = "text-danger small d-block mt-1";
+        msgEl.textContent = "❌ ไม่พบโค้ดส่วนลดนี้";
+        renderCart();
+        return;
+      }
+
+      if (currentSubtotal < coupon.minSpend) {
+        msgEl.className = "text-warning small d-block mt-1";
+        msgEl.textContent = `⚠️ โค้ดนี้ใช้ได้เมื่อซื้อขั้นต่ำ ฿${coupon.minSpend}`;
+        return;
+      }
+
+      appliedCoupon = { code, ...coupon };
+      msgEl.className = "text-success small fw-semibold d-block mt-1";
+      msgEl.textContent = `✅ ใช้โค้ด ${code} สำเร็จ!`;
+      renderCart();
     }
 
     async function renderCart() {
       const cart = getCart();
       const container = document.getElementById("cartItemsContainer");
       const btn = document.getElementById("confirmOrderBtn");
+      const freeShipEl = document.getElementById("freeShippingAlert");
 
       if (cart.length === 0) {
         container.innerHTML = `<div class="text-center py-5 text-muted"><h5>ยังไม่มีสินค้าในตะกร้า</h5><a href="index.html" class="btn btn-outline-success mt-2">ไปเลือกซื้อสินค้า</a></div>`;
+        freeShipEl.classList.add("d-none");
         document.getElementById("subtotalText").textContent = "฿0";
         document.getElementById("shippingText").textContent = "฿0";
         document.getElementById("grandTotalText").textContent = "฿0";
@@ -163,10 +250,36 @@
         `;
       }).join("");
 
+      currentSubtotal = subtotal;
+      freeShipEl.classList.remove("d-none");
+      if (subtotal >= 1000) {
+        freeShipEl.innerHTML = `🎉 ยินดีด้วย! คำสั่งซื้อของคุณได้รับสิทธิ์ <strong>จัดส่งฟรี!</strong>`;
+      } else {
+        freeShipEl.innerHTML = `🚚 ช้อปเพิ่มอีก <strong>฿${(1000 - subtotal).toLocaleString()}</strong> เพื่อรับสิทธิ์จัดส่งฟรี! <a href="index.html" class="fw-bold text-decoration-underline">เลือกซื้อเพิ่ม</a>`;
+      }
+
+      let discount = 0;
+      const discountRow = document.getElementById("discountRow");
+      if (appliedCoupon && subtotal >= appliedCoupon.minSpend) {
+        discount = appliedCoupon.type === "percent"
+          ? Math.round((subtotal * appliedCoupon.value) / 100)
+          : appliedCoupon.value;
+        discountRow.style.setProperty("display", "flex", "important");
+        document.getElementById("discountText").textContent = `-฿${discount.toLocaleString()}`;
+      } else {
+        discountRow.style.setProperty("display", "none", "important");
+      }
+
       const shipping = subtotal >= 1000 ? 0 : 50;
+      currentGrandTotal = Math.max(0, subtotal - discount + shipping);
+
       document.getElementById("subtotalText").textContent = `฿${subtotal.toLocaleString()}`;
       document.getElementById("shippingText").textContent = shipping === 0 ? "ฟรี (ครบ ฿1,000)" : `฿${shipping}`;
-      document.getElementById("grandTotalText").textContent = `฿${(subtotal + shipping).toLocaleString()}`;
+      document.getElementById("grandTotalText").textContent = `฿${currentGrandTotal.toLocaleString()}`;
+
+      if (document.getElementById("paymentMethod").value === "โอนเงินผ่านพร้อมเพย์ / QR Code") {
+        updatePromptPayQR();
+      }
     }
 
     async function changeQty(productId, delta) {
@@ -177,7 +290,7 @@
       if (!item || !product) return;
 
       if (item.qty + delta > product.stock) {
-        alert(`สินค้าคงเหลือสูงสุด ${product.stock} ชิ้น`);
+        showToast(`สินค้าคงเหลือสูงสุด ${product.stock} ชิ้น`, "warning");
         return;
       }
 
@@ -201,6 +314,13 @@
       const cart = getCart();
       if (cart.length === 0) return;
 
+      const payMethod = document.getElementById("paymentMethod").value;
+      const slipImg = document.getElementById("slipBase64").value;
+      if (payMethod === "โอนเงินผ่านพร้อมเพย์ / QR Code" && !slipImg) {
+        showToast("⚠️ กรุณาแนบรูปสลิปหลักฐานการโอนเงินก่อนยืนยัน", "warning");
+        return;
+      }
+
       const btn = document.getElementById("confirmOrderBtn");
       btn.disabled = true;
       btn.textContent = "⏳ กำลังบันทึกคำสั่งซื้อ...";
@@ -212,7 +332,7 @@
       for (const item of cart) {
         const prod = products.find(p => p.id === item.productId);
         if (!prod || prod.stock < item.qty) {
-          alert(`ขออภัย สินค้า "${prod ? prod.name : ''}" มีสต็อกไม่เพียงพอ`);
+          showToast(`ขออภัย สินค้า "${prod ? prod.name : ''}" มีสต็อกไม่เพียงพอ`, "danger");
           btn.disabled = false;
           btn.textContent = "ยืนยันการสั่งซื้อสินค้า";
           return;
@@ -227,7 +347,6 @@
         });
       }
 
-      const shipping = subtotal >= 1000 ? 0 : 50;
       const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
       const currentUser = getCurrentUser();
 
@@ -238,10 +357,14 @@
         customerName: document.getElementById("custName").value.trim(),
         customerPhone: document.getElementById("custPhone").value.trim(),
         customerAddress: document.getElementById("custAddress").value.trim(),
-        paymentMethod: document.getElementById("paymentMethod").value,
+        paymentMethod: payMethod,
+        slipImage: slipImg || null,
+        couponUsed: appliedCoupon ? appliedCoupon.code : null,
         items: orderItems,
-        total: subtotal + shipping,
-        status: "รอดำเนินการ"
+        total: currentGrandTotal,
+        status: "รอดำเนินการ",
+        trackingCarrier: "",
+        trackingNumber: ""
       };
 
       await saveProducts(products);
@@ -250,7 +373,7 @@
       await saveOrders(orders);
       saveCart([]);
 
-      alert(`สั่งซื้อสำเร็จ! รหัสคำสั่งซื้อของคุณคือ ${orderId}`);
+      showToast(`🎉 สั่งซื้อสำเร็จ! รหัสคำสั่งซื้อ: ${orderId}`, "success");
       document.getElementById("trackInput").value = orderId;
       switchTab("track");
     });
@@ -286,6 +409,11 @@
             </div>
             <span class="badge ${badgeColor[o.status] || 'bg-secondary'} fs-6">${o.status}</span>
           </div>
+          ${o.trackingNumber ? `
+            <div class="alert alert-info py-2 mb-3">
+              🚚 <strong>ข้อมูลพัสดุ:</strong> ${o.trackingCarrier || 'ขนส่งเอกชน'} | เลขพัสดุ: <code class="fs-6 fw-bold">${o.trackingNumber}</code>
+            </div>
+          ` : ''}
           <p class="mb-1"><strong>ผู้รับ:</strong> ${o.customerName} (${o.customerPhone})</p>
           <p class="mb-2"><strong>ที่อยู่:</strong> ${o.customerAddress}</p>
           <div class="bg-light p-3 rounded mb-2">

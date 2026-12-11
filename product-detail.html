@@ -8,6 +8,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Prompt', sans-serif; background-color: #f8f9fa; }
+    .thumb-img { width: 65px; height: 65px; object-fit: cover; cursor: pointer; border: 2px solid transparent; border-radius: 8px; }
+    .thumb-img.active { border-color: #198754; }
   </style>
 </head>
 <body>
@@ -35,6 +37,22 @@
     const productId = Number(params.get("id"));
     const container = document.getElementById("detailContainer");
 
+    function switchMainImage(src, el) {
+      document.getElementById("mainProductImg").src = src;
+      document.querySelectorAll(".thumb-img").forEach(img => img.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    function shareProduct(name) {
+      const url = window.location.href;
+      if (navigator.share) {
+        navigator.share({ title: name, text: `แนะนำสินค้าชุมชนคุณภาพ: ${name}`, url });
+      } else {
+        navigator.clipboard.writeText(url);
+        showToast("📋 คัดลอกลิงก์สินค้าเรียบร้อยแล้ว!", "info");
+      }
+    }
+
     async function renderDetail() {
       container.innerHTML = `<div class="text-center py-5 text-muted">⏳ กำลังโหลดรายละเอียดสินค้า...</div>`;
       const products = await getProducts();
@@ -47,6 +65,13 @@
 
       const isOutOfStock = product.stock <= 0;
       const currentUser = getCurrentUser();
+      const images = (product.gallery && product.gallery.length > 0) ? product.gallery : [product.image];
+
+      const thumbsHtml = images.length > 1
+        ? `<div class="d-flex gap-2 mt-2 flex-wrap">
+            ${images.map((img, i) => `<img src="${img}" class="thumb-img ${i === 0 ? 'active' : ''}" onclick="switchMainImage('${img}', this)" onerror="this.style.display='none'">`).join("")}
+           </div>`
+        : "";
 
       const reviewsHtml = product.reviews && product.reviews.length > 0
         ? product.reviews.map(r => `
@@ -62,16 +87,20 @@
 
       container.innerHTML = `
         <div class="card border-0 shadow-sm p-4 mb-5">
-          <div class="row g-4 align-items-center">
+          <div class="row g-4 align-items-start">
             <div class="col-md-5">
-              <img src="${product.image}" class="img-fluid rounded w-100" style="max-height: 400px; object-fit: cover;" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=OTOP+Product'">
+              <img id="mainProductImg" src="${images[0]}" class="img-fluid rounded w-100 border" style="max-height: 400px; object-fit: cover;" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=OTOP+Product'">
+              ${thumbsHtml}
             </div>
             <div class="col-md-7">
-              <div class="d-flex gap-2 mb-2">
-                <span class="badge bg-success">${product.category}</span>
-                <span class="badge ${isOutOfStock ? 'bg-danger' : 'bg-secondary'}">
-                  ${isOutOfStock ? 'สินค้าหมด' : `คงเหลือ ${product.stock} ชิ้น`}
-                </span>
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="d-flex gap-2">
+                  <span class="badge bg-success">${product.category}</span>
+                  <span class="badge ${isOutOfStock ? 'bg-danger' : 'bg-secondary'}">
+                    ${isOutOfStock ? 'สินค้าหมด' : `คงเหลือ ${product.stock} ชิ้น`}
+                  </span>
+                </div>
+                <button class="btn btn-outline-secondary btn-sm" onclick="shareProduct('${product.name}')">🔗 แชร์สินค้า</button>
               </div>
               <h2 class="fw-bold">${product.name}</h2>
               <p class="text-muted mb-1">📍 แหล่งผลิต: ${product.community}</p>
@@ -79,7 +108,7 @@
               <h3 class="text-success fw-bold my-3">฿${Number(product.price).toLocaleString()}</h3>
               <p class="lead fs-6 text-secondary mb-4">${product.description}</p>
               
-              <div class="d-flex align-items-center gap-3">
+              <div class="d-flex align-items-center gap-3 flex-wrap">
                 <div style="width: 110px;">
                   <input type="number" id="buyQty" class="form-control form-control-lg text-center" value="1" min="1" max="${product.stock}" ${isOutOfStock ? 'disabled' : ''}>
                 </div>
@@ -88,6 +117,7 @@
                   onclick="addToCart(${product.id}, Number(document.getElementById('buyQty').value))">
                   ${isOutOfStock ? 'สินค้าหมดชั่วคราว' : '🛒 หยิบใส่ตะกร้าสินค้า'}
                 </button>
+                <button class="btn btn-outline-danger btn-lg" onclick="toggleWishlist(${product.id})">❤️ ถูกใจ</button>
               </div>
             </div>
           </div>
@@ -140,6 +170,7 @@
         if (!target.reviews) target.reviews = [];
         target.reviews.push({ user, rating, comment });
         await saveProducts(allProducts);
+        showToast("ส่งรีวิวเรียบร้อยแล้ว ขอบคุณครับ!", "success");
         renderDetail();
       });
     }
