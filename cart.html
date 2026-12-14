@@ -3,129 +3,116 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ตะกร้าสินค้าและการสั่งซื้อ - OTOP ชุมชน</title>
+  <title>รถเข็นและคำสั่งซื้อ - OTOP Shop</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f8f9fa; }
+    body { font-family: 'Prompt', sans-serif; background-color: #f5f5f5; }
+    .shopee-header { background: linear-gradient(-180deg, #f53d2d, #f63); color: white; }
+    .btn-shopee { background: #ee4d2d; color: white; border: none; }
+    .btn-shopee:hover { background: #d73211; color: white; }
+    .nav-pills .nav-link.active { background-color: #ee4d2d; }
+    .nav-pills .nav-link { color: #333; }
   </style>
 </head>
 <body>
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <nav class="navbar shopee-header sticky-top shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
+      <a class="navbar-brand fw-bold text-white" href="index.html">🛍️ OTOP Shop | รถเข็น</a>
       <div class="d-flex gap-2 align-items-center">
         <div id="userAuthSlot"></div>
-        <a href="index.html" class="btn btn-outline-light btn-sm">← เลือกซื้อสินค้าต่อ</a>
+        <a href="index.html" class="btn btn-outline-light btn-sm">← ซื้อสินค้าต่อ</a>
       </div>
     </div>
   </nav>
 
-  <main class="container my-5">
-    <ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm" id="mainTabs">
+  <main class="container my-4">
+    <ul class="nav nav-pills mb-3 bg-white p-2 rounded shadow-sm" id="mainTabs">
       <li class="nav-item">
-        <button class="nav-link active fw-semibold" id="tab-cart-btn" onclick="switchTab('cart')">🛒 ตะกร้าสินค้าและสั่งซื้อ</button>
+        <button class="nav-link active fw-medium" id="tab-cart-btn" onclick="switchTab('cart')">🛒 รถเข็นสินค้า</button>
       </li>
       <li class="nav-item">
-        <button class="nav-link fw-semibold" id="tab-track-btn" onclick="switchTab('track')">🚚 ติดตามสถานะคำสั่งซื้อ</button>
+        <button class="nav-link fw-medium" id="tab-track-btn" onclick="switchTab('track')">🚚 ติดตามคำสั่งซื้อ</button>
       </li>
     </ul>
 
-    <div id="section-cart" class="row g-4">
+    <div id="section-cart" class="row g-3">
       <div class="col-lg-7">
-        <div class="card border-0 shadow-sm p-4">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h4 class="fw-bold mb-0">รายการสินค้าในตะกร้า</h4>
-          </div>
-          <!-- แถบแจ้งเตือนโปรโมชันส่งฟรี -->
-          <div id="freeShippingAlert" class="alert alert-success py-2 small mb-3"></div>
+        <div class="bg-white rounded shadow-sm p-3 p-md-4">
+          <h5 class="fw-bold mb-3">รายการสินค้าในรถเข็น</h5>
           <div id="cartItemsContainer"></div>
         </div>
       </div>
 
       <div class="col-lg-5">
-        <div class="card border-0 shadow-sm p-4">
-          <h4 class="fw-bold mb-3">ข้อมูลจัดส่งและชำระเงิน</h4>
+        <div class="bg-white rounded shadow-sm p-3 p-md-4">
+          <h5 class="fw-bold mb-3">📍 ที่อยู่ในการจัดส่ง & ชำระเงิน</h5>
           <form id="checkoutForm">
             <div class="mb-2">
-              <label class="form-label">ชื่อ-นามสกุล ผู้รับ</label>
-              <input type="text" id="custName" class="form-control" required placeholder="กรอกชื่อ-นามสกุล">
+              <label class="form-label small">ชื่อ-นามสกุล ผู้รับ</label>
+              <input type="text" id="custName" class="form-control form-control-sm" required placeholder="กรอกชื่อ-นามสกุล">
             </div>
             <div class="mb-2">
-              <label class="form-label">เบอร์โทรศัพท์ติดต่อ</label>
-              <input type="tel" id="custPhone" class="form-control" required placeholder="เช่น 0812345678">
+              <label class="form-label small">เบอร์โทรศัพท์</label>
+              <input type="tel" id="custPhone" class="form-control form-control-sm" required placeholder="เช่น 0812345678">
             </div>
             <div class="mb-3">
-              <label class="form-label">ที่อยู่จัดส่ง</label>
-              <textarea id="custAddress" class="form-control" rows="2" required placeholder="บ้านเลขที่ ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
-            </div>
-
-            <!-- ช่องโค้ดส่วนลด -->
-            <div class="mb-3">
-              <label class="form-label small fw-semibold">โค้ดส่วนลด (ลองใช้: <code>OTOP50</code> หรือ <code>OTOP10</code>)</label>
-              <div class="input-group input-group-sm">
-                <input type="text" id="couponInput" class="form-control text-uppercase" placeholder="กรอกโค้ดส่วนลด">
-                <button type="button" class="btn btn-outline-success fw-semibold" onclick="applyCoupon()">ใช้โค้ด</button>
-              </div>
-              <small id="couponMessage" class="d-block mt-1"></small>
+              <label class="form-label small">ที่อยู่จัดส่ง</label>
+              <textarea id="custAddress" class="form-control form-control-sm" rows="2" required placeholder="บ้านเลขที่ ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
             </div>
 
             <div class="mb-3">
-              <label class="form-label">ช่องทางการชำระเงิน</label>
-              <select id="paymentMethod" class="form-select" onchange="togglePaymentInfo()">
+              <label class="form-label small fw-semibold">วิธีการชำระเงิน</label>
+              <select id="paymentMethod" class="form-select form-select-sm" onchange="togglePaymentInfo()">
                 <option value="เก็บเงินปลายทาง (COD)">เก็บเงินปลายทาง (COD)</option>
                 <option value="โอนเงินผ่านพร้อมเพย์ / QR Code">โอนเงินผ่านพร้อมเพย์ / QR Code</option>
               </select>
 
               <!-- กล่อง QR Code พร้อมเพย์ + แนบสลิป -->
-              <div id="promptpayBox" class="card bg-light border-info mt-3 p-3 text-center d-none">
-                <h6 class="fw-bold text-primary mb-1">สแกน QR Code เพื่อชำระเงิน</h6>
+              <div id="promptpayBox" class="card bg-light border mt-3 p-3 text-center d-none">
+                <h6 class="fw-bold mb-1" style="color:#ee4d2d;">สแกน QR Code เพื่อชำระเงิน</h6>
                 <small class="text-muted mb-2" id="ppAccountText">กำลังโหลดข้อมูลพร้อมเพย์...</small>
                 <div class="my-2">
-                  <img id="promptpayQrImg" src="" alt="PromptPay QR" class="img-thumbnail bg-white p-2" style="width: 190px; height: 190px;">
+                  <img id="promptpayQrImg" src="" alt="PromptPay QR" class="img-thumbnail bg-white p-2" style="width: 185px; height: 185px;">
                 </div>
-                <div class="fw-bold text-success mb-2" id="qrAmountLabel">ยอดโอน: ฿0</div>
+                <div class="fw-bold mb-2" style="color:#ee4d2d;" id="qrAmountLabel">ยอดโอน: ฿0</div>
                 <div class="text-start mt-2">
                   <label class="form-label small fw-bold text-danger">* แนบหลักฐานการโอนเงิน (สลิป):</label>
                   <input type="file" id="slipFileInput" class="form-control form-control-sm" accept="image/*">
                   <input type="hidden" id="slipBase64">
-                  <img id="slipPreview" class="img-thumbnail mt-2 d-none" style="max-height: 130px;">
+                  <img id="slipPreview" class="img-thumbnail mt-2 d-none" style="max-height: 120px;">
                 </div>
               </div>
             </div>
 
-            <div class="border-top pt-3 mb-3">
+            <div class="border-top pt-3 mb-3 small">
               <div class="d-flex justify-content-between mb-1">
-                <span>ค่าสินค้า:</span>
+                <span class="text-muted">รวมการสั่งซื้อ:</span>
                 <span id="subtotalText">฿0</span>
               </div>
-              <div class="d-flex justify-content-between mb-1 text-danger" id="discountRow" style="display:none !important;">
-                <span>ส่วนลดคูปอง:</span>
-                <span id="discountText">-฿0</span>
-              </div>
               <div class="d-flex justify-content-between mb-2">
-                <span>ค่าจัดส่ง:</span>
+                <span class="text-muted">การจัดส่ง:</span>
                 <span id="shippingText">฿50</span>
               </div>
-              <div class="d-flex justify-content-between fs-5 fw-bold text-success">
-                <span>ยอดชำระสุทธิ:</span>
-                <span id="grandTotalText">฿0</span>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="fw-semibold fs-6">ยอดชำระทั้งหมด:</span>
+                <span class="fs-4 fw-bold" style="color:#ee4d2d;" id="grandTotalText">฿0</span>
               </div>
             </div>
 
-            <button type="submit" id="confirmOrderBtn" class="btn btn-success btn-lg w-100 fw-bold">ยืนยันการสั่งซื้อสินค้า</button>
+            <button type="submit" id="confirmOrderBtn" class="btn btn-shopee btn-lg w-100 fw-medium">สั่งสินค้า</button>
           </form>
         </div>
       </div>
     </div>
 
     <div id="section-track" class="d-none">
-      <div class="card border-0 shadow-sm p-4 mb-4" style="max-width: 600px; margin: 0 auto;">
-        <h4 class="fw-bold mb-3 text-center">🔍 ค้นหาคำสั่งซื้อของคุณ</h4>
+      <div class="bg-white rounded shadow-sm p-4 mb-3" style="max-width: 600px; margin: 0 auto;">
+        <h5 class="fw-bold mb-3 text-center">🔍 ค้นหาคำสั่งซื้อของคุณ</h5>
         <div class="input-group">
-          <input type="text" id="trackInput" class="form-control form-control-lg" placeholder="กรอกรหัสออเดอร์ (ORD-...) หรือ เบอร์โทรศัพท์">
-          <button class="btn btn-dark px-4" onclick="searchOrders()">ค้นหา</button>
+          <input type="text" id="trackInput" class="form-control" placeholder="กรอกรหัสออเดอร์ (ORD-...) หรือ เบอร์โทรศัพท์">
+          <button class="btn btn-shopee px-4" onclick="searchOrders()">ค้นหา</button>
         </div>
       </div>
       <div id="trackResults" style="max-width: 800px; margin: 0 auto;"></div>
@@ -135,9 +122,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
   <script>
-    let appliedCoupon = null;
     let currentGrandTotal = 0;
-    let currentSubtotal = 0;
 
     function switchTab(tab) {
       document.getElementById("section-cart").classList.toggle("d-none", tab !== "cart");
@@ -176,42 +161,13 @@
       showToast("แนบรูปสลิปเรียบร้อยแล้ว", "success");
     });
 
-    async function applyCoupon() {
-      const code = document.getElementById("couponInput").value.trim().toUpperCase();
-      const msgEl = document.getElementById("couponMessage");
-      if (!code) return;
-
-      const settings = await getShopSettings();
-      const coupon = settings.coupons ? settings.coupons[code] : null;
-      if (!coupon) {
-        appliedCoupon = null;
-        msgEl.className = "text-danger small d-block mt-1";
-        msgEl.textContent = "❌ ไม่พบโค้ดส่วนลดนี้";
-        renderCart();
-        return;
-      }
-
-      if (currentSubtotal < coupon.minSpend) {
-        msgEl.className = "text-warning small d-block mt-1";
-        msgEl.textContent = `⚠️ โค้ดนี้ใช้ได้เมื่อซื้อขั้นต่ำ ฿${coupon.minSpend}`;
-        return;
-      }
-
-      appliedCoupon = { code, ...coupon };
-      msgEl.className = "text-success small fw-semibold d-block mt-1";
-      msgEl.textContent = `✅ ใช้โค้ด ${code} สำเร็จ!`;
-      renderCart();
-    }
-
     async function renderCart() {
       const cart = getCart();
       const container = document.getElementById("cartItemsContainer");
       const btn = document.getElementById("confirmOrderBtn");
-      const freeShipEl = document.getElementById("freeShippingAlert");
 
       if (cart.length === 0) {
-        container.innerHTML = `<div class="text-center py-5 text-muted"><h5>ยังไม่มีสินค้าในตะกร้า</h5><a href="index.html" class="btn btn-outline-success mt-2">ไปเลือกซื้อสินค้า</a></div>`;
-        freeShipEl.classList.add("d-none");
+        container.innerHTML = `<div class="text-center py-5 text-muted"><h6>รถเข็นของคุณยังว่างอยู่</h6><a href="index.html" class="btn btn-shopee btn-sm mt-2 px-4">ช้อปปิ้งเลย</a></div>`;
         document.getElementById("subtotalText").textContent = "฿0";
         document.getElementById("shippingText").textContent = "฿0";
         document.getElementById("grandTotalText").textContent = "฿0";
@@ -220,7 +176,7 @@
       }
 
       container.innerHTML = `<div class="text-center py-4 text-muted">⏳ กำลังคำนวณรายการสินค้า...</div>`;
-      const products = await getProducts();
+      const [products, settings] = await Promise.all([getProducts(), getShopSettings()]);
       btn.disabled = false;
       let subtotal = 0;
 
@@ -233,48 +189,27 @@
         return `
           <div class="d-flex align-items-center justify-content-between border-bottom py-3">
             <div class="d-flex align-items-center gap-3">
-              <img src="${product.image}" width="64" height="64" class="rounded object-fit-cover" onerror="this.src='https://placehold.co/100x100?text=OTOP'">
+              <img src="${product.image}" width="64" height="64" class="rounded border object-fit-cover" onerror="this.src='https://placehold.co/100x100?text=OTOP'">
               <div>
-                <h6 class="fw-bold mb-0">${product.name}</h6>
-                <small class="text-muted">฿${product.price.toLocaleString()} / ชิ้น</small>
+                <div class="fw-medium small">${product.name}</div>
+                <div class="fw-semibold" style="color:#ee4d2d;">฿${product.price.toLocaleString()}</div>
               </div>
             </div>
             <div class="d-flex align-items-center gap-2">
-              <button class="btn btn-outline-secondary btn-sm" onclick="changeQty(${product.id}, -1)">-</button>
-              <span class="fw-bold px-2">${item.qty}</span>
-              <button class="btn btn-outline-secondary btn-sm" onclick="changeQty(${product.id}, 1)">+</button>
-              <span class="fw-bold text-success ms-3" style="min-width: 80px; text-align:right;">฿${itemTotal.toLocaleString()}</span>
-              <button class="btn btn-link text-danger btn-sm" onclick="removeItem(${product.id})">ลบ</button>
+              <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="changeQty(${product.id}, -1)">-</button>
+              <span class="fw-medium px-1 small">${item.qty}</span>
+              <button class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="changeQty(${product.id}, 1)">+</button>
+              <button class="btn btn-link text-muted text-decoration-none btn-sm ms-2" onclick="removeItem(${product.id})">ลบ</button>
             </div>
           </div>
         `;
       }).join("");
 
-      currentSubtotal = subtotal;
-      freeShipEl.classList.remove("d-none");
-      if (subtotal >= 1000) {
-        freeShipEl.innerHTML = `🎉 ยินดีด้วย! คำสั่งซื้อของคุณได้รับสิทธิ์ <strong>จัดส่งฟรี!</strong>`;
-      } else {
-        freeShipEl.innerHTML = `🚚 ช้อปเพิ่มอีก <strong>฿${(1000 - subtotal).toLocaleString()}</strong> เพื่อรับสิทธิ์จัดส่งฟรี! <a href="index.html" class="fw-bold text-decoration-underline">เลือกซื้อเพิ่ม</a>`;
-      }
-
-      let discount = 0;
-      const discountRow = document.getElementById("discountRow");
-      if (appliedCoupon && subtotal >= appliedCoupon.minSpend) {
-        discount = appliedCoupon.type === "percent"
-          ? Math.round((subtotal * appliedCoupon.value) / 100)
-          : appliedCoupon.value;
-        discountRow.style.setProperty("display", "flex", "important");
-        document.getElementById("discountText").textContent = `-฿${discount.toLocaleString()}`;
-      } else {
-        discountRow.style.setProperty("display", "none", "important");
-      }
-
-      const shipping = subtotal >= 1000 ? 0 : 50;
-      currentGrandTotal = Math.max(0, subtotal - discount + shipping);
+      const shipping = Number(settings.shippingFee ?? 50);
+      currentGrandTotal = subtotal + shipping;
 
       document.getElementById("subtotalText").textContent = `฿${subtotal.toLocaleString()}`;
-      document.getElementById("shippingText").textContent = shipping === 0 ? "ฟรี (ครบ ฿1,000)" : `฿${shipping}`;
+      document.getElementById("shippingText").textContent = `฿${shipping.toLocaleString()}`;
       document.getElementById("grandTotalText").textContent = `฿${currentGrandTotal.toLocaleString()}`;
 
       if (document.getElementById("paymentMethod").value === "โอนเงินผ่านพร้อมเพย์ / QR Code") {
@@ -317,7 +252,7 @@
       const payMethod = document.getElementById("paymentMethod").value;
       const slipImg = document.getElementById("slipBase64").value;
       if (payMethod === "โอนเงินผ่านพร้อมเพย์ / QR Code" && !slipImg) {
-        showToast("⚠️ กรุณาแนบรูปสลิปหลักฐานการโอนเงินก่อนยืนยัน", "warning");
+        showToast("⚠️ กรุณาแนบรูปสลิปโอนเงินก่อนยืนยัน", "warning");
         return;
       }
 
@@ -326,7 +261,6 @@
       btn.textContent = "⏳ กำลังบันทึกคำสั่งซื้อ...";
 
       const products = await getProducts();
-      let subtotal = 0;
       const orderItems = [];
 
       for (const item of cart) {
@@ -334,11 +268,10 @@
         if (!prod || prod.stock < item.qty) {
           showToast(`ขออภัย สินค้า "${prod ? prod.name : ''}" มีสต็อกไม่เพียงพอ`, "danger");
           btn.disabled = false;
-          btn.textContent = "ยืนยันการสั่งซื้อสินค้า";
+          btn.textContent = "สั่งสินค้า";
           return;
         }
         prod.stock -= item.qty;
-        subtotal += prod.price * item.qty;
         orderItems.push({
           productId: prod.id,
           name: prod.name,
@@ -359,7 +292,6 @@
         customerAddress: document.getElementById("custAddress").value.trim(),
         paymentMethod: payMethod,
         slipImage: slipImg || null,
-        couponUsed: appliedCoupon ? appliedCoupon.code : null,
         items: orderItems,
         total: currentGrandTotal,
         status: "รอดำเนินการ",
@@ -373,7 +305,7 @@
       await saveOrders(orders);
       saveCart([]);
 
-      showToast(`🎉 สั่งซื้อสำเร็จ! รหัสคำสั่งซื้อ: ${orderId}`, "success");
+      showToast(`🎉 สั่งซื้อสำเร็จ! รหัส: ${orderId}`, "success");
       document.getElementById("trackInput").value = orderId;
       switchTab("track");
     });
@@ -389,7 +321,7 @@
         : orders.slice(0, 5);
 
       if (matched.length === 0) {
-        container.innerHTML = `<div class="alert alert-warning text-center">ไม่พบข้อมูลคำสั่งซื้อที่ค้นหา</div>`;
+        container.innerHTML = `<div class="bg-white rounded p-4 text-center text-muted">ไม่พบข้อมูลคำสั่งซื้อที่ค้นหา</div>`;
         return;
       }
 
@@ -401,27 +333,27 @@
       };
 
       container.innerHTML = matched.map(o => `
-        <div class="card border-0 shadow-sm p-4 mb-3">
+        <div class="bg-white rounded shadow-sm p-3 p-md-4 mb-3">
           <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
             <div>
-              <span class="fw-bold fs-5 text-primary">${o.orderId}</span>
-              <small class="text-muted d-block">วันที่สั่งซื้อ: ${o.date}</small>
+              <span class="fw-bold" style="color:#ee4d2d;">${o.orderId}</span>
+              <small class="text-muted d-block">${o.date}</small>
             </div>
-            <span class="badge ${badgeColor[o.status] || 'bg-secondary'} fs-6">${o.status}</span>
+            <span class="badge ${badgeColor[o.status] || 'bg-secondary'}">${o.status}</span>
           </div>
           ${o.trackingNumber ? `
-            <div class="alert alert-info py-2 mb-3">
-              🚚 <strong>ข้อมูลพัสดุ:</strong> ${o.trackingCarrier || 'ขนส่งเอกชน'} | เลขพัสดุ: <code class="fs-6 fw-bold">${o.trackingNumber}</code>
+            <div class="alert alert-info py-2 small mb-3">
+              🚚 <strong>ขนส่ง:</strong> ${o.trackingCarrier || 'พัสดุ'} | เลขพัสดุ: <code class="fs-6 fw-bold">${o.trackingNumber}</code>
             </div>
           ` : ''}
-          <p class="mb-1"><strong>ผู้รับ:</strong> ${o.customerName} (${o.customerPhone})</p>
-          <p class="mb-2"><strong>ที่อยู่:</strong> ${o.customerAddress}</p>
-          <div class="bg-light p-3 rounded mb-2">
+          <p class="mb-1 small"><strong>ผู้รับ:</strong> ${o.customerName} (${o.customerPhone})</p>
+          <p class="mb-2 small"><strong>ที่อยู่:</strong> ${o.customerAddress}</p>
+          <div class="bg-light p-2 rounded mb-2">
             ${o.items.map(i => `<div class="d-flex justify-content-between small"><span>${i.name} x ${i.qty}</span><span>฿${(i.price * i.qty).toLocaleString()}</span></div>`).join("")}
           </div>
           <div class="d-flex justify-content-between align-items-center">
-            <span class="small text-muted">ชำระเงิน: ${o.paymentMethod}</span>
-            <span class="fw-bold fs-5 text-success">ยอดสุทธิ: ฿${o.total.toLocaleString()}</span>
+            <span class="small text-muted">${o.paymentMethod}</span>
+            <span class="fw-bold fs-5" style="color:#ee4d2d;">฿${o.total.toLocaleString()}</span>
           </div>
         </div>
       `).join("");

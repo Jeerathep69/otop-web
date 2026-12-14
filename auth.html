@@ -3,112 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>เข้าสู่ระบบ / สมัครสมาชิก - OTOP ชุมชน</title>
+  <title>เข้าสู่ระบบ / สมัครสมาชิก - OTOP Shop</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f8f9fa; }
+    body { font-family: 'Prompt', sans-serif; background-color: #ee4d2d; }
+    .btn-shopee { background: #ee4d2d; color: white; border: none; }
+    .btn-shopee:hover { background: #d73211; color: white; }
+    .nav-pills .nav-link.active { background-color: #ee4d2d; }
+    .nav-pills .nav-link { color: #333; }
   </style>
 </head>
 <body>
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <nav class="navbar bg-white shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
-      <a href="index.html" class="btn btn-outline-light btn-sm">← กลับหน้าร้าน</a>
+      <a class="navbar-brand fw-bold" style="color:#ee4d2d;" href="index.html">🛍️ OTOP Shop</a>
+      <a href="index.html" class="btn btn-outline-secondary btn-sm">← กลับหน้าร้าน</a>
     </div>
   </nav>
 
-  <main class="container my-5" style="max-width: 500px;">
-    <div class="card border-0 shadow-sm p-4">
+  <main class="container my-5" style="max-width: 460px;">
+    <div class="bg-white rounded-3 shadow p-4">
       <ul class="nav nav-pills nav-fill mb-4 bg-light p-1 rounded">
         <li class="nav-item">
-          <button class="nav-link active fw-semibold" id="btnShowLogin" onclick="toggleAuthMode('login')">เข้าสู่ระบบ</button>
+          <button class="nav-link active fw-medium" id="btnShowLogin" onclick="toggleAuthMode('login')">เข้าสู่ระบบ</button>
         </li>
         <li class="nav-item">
-          <button class="nav-link fw-semibold" id="btnShowRegister" onclick="toggleAuthMode('register')">สมัครสมาชิก</button>
+          <button class="nav-link fw-medium" id="btnShowRegister" onclick="toggleAuthMode('register')">สมัครใหม่</button>
         </li>
       </ul>
 
       <form id="userLoginForm">
-        <h4 class="fw-bold text-center mb-3">เข้าสู่ระบบสมาชิก</h4>
+        <h5 class="fw-bold mb-3">เข้าสู่ระบบ</h5>
         <div class="mb-3">
-          <label class="form-label">อีเมล หรือ เบอร์โทรศัพท์</label>
-          <input type="text" id="loginIdentifier" class="form-control" required placeholder="กรอกอีเมลหรือเบอร์โทร">
+          <input type="text" id="loginIdentifier" class="form-control" required placeholder="อีเมล / เบอร์โทรศัพท์">
         </div>
         <div class="mb-2">
-          <label class="form-label">รหัสผ่าน</label>
           <div class="input-group">
-            <input type="password" id="loginPassword" class="form-control" required placeholder="กรอกรหัสผ่าน">
+            <input type="password" id="loginPassword" class="form-control" required placeholder="รหัสผ่าน">
             <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('loginPassword')">👁️</button>
           </div>
         </div>
         <div class="d-flex justify-content-between align-items-center mb-3">
           <div class="form-check">
             <input class="form-check-input" type="checkbox" id="rememberMe" checked>
-            <label class="form-check-label small" for="rememberMe">จำข้อมูลการเข้าสู่ระบบ</label>
+            <label class="form-check-label small" for="rememberMe">จำฉันไว้ในระบบ</label>
           </div>
-          <a href="#" class="small text-decoration-none" onclick="toggleAuthMode('forgot'); return false;">ลืมรหัสผ่าน?</a>
+          <a href="#" class="small text-decoration-none" style="color:#ee4d2d;" onclick="toggleAuthMode('forgot'); return false;">ลืมรหัสผ่าน</a>
         </div>
-        <button type="submit" class="btn btn-success btn-lg w-100 fw-bold mb-2">เข้าสู่ระบบ</button>
-        <button type="button" class="btn btn-outline-primary w-100 btn-sm fw-semibold" onclick="demoUserLogin()">⚡ ทดลองเข้าสู่ระบบด่วน (บัญชีสมาชิกตัวอย่าง)</button>
-        <div class="text-center mt-3">
-          <small class="text-muted">สำหรับผู้ดูแลร้านค้า: <a href="admin.html">เข้าสู่ระบบหลังบ้านที่นี่</a></small>
-        </div>
+        <button type="submit" class="btn btn-shopee w-100 fw-medium py-2 mb-2">เข้าสู่ระบบ</button>
+        <button type="button" class="btn btn-outline-secondary w-100 btn-sm" onclick="demoUserLogin()">⚡ ทดลองเข้าสู่ระบบ (บัญชีตัวอย่าง)</button>
       </form>
 
       <form id="userRegisterForm" class="d-none">
-        <h4 class="fw-bold text-center mb-3">สมัครสมาชิกใหม่</h4>
+        <h5 class="fw-bold mb-3">สมัครใหม่</h5>
         <div class="mb-2">
-          <label class="form-label">ชื่อ-นามสกุล</label>
-          <input type="text" id="regName" class="form-control" required placeholder="เช่น สมชาย ใจดี">
+          <input type="text" id="regName" class="form-control form-control-sm" required placeholder="ชื่อ-นามสกุล">
         </div>
         <div class="row g-2 mb-2">
-          <div class="col-md-6">
-            <label class="form-label">อีเมล</label>
-            <input type="email" id="regEmail" class="form-control" required placeholder="name@email.com">
+          <div class="col-6">
+            <input type="email" id="regEmail" class="form-control form-control-sm" required placeholder="อีเมล">
           </div>
-          <div class="col-md-6">
-            <label class="form-label">เบอร์โทรศัพท์</label>
-            <input type="tel" id="regPhone" class="form-control" required placeholder="0812345678">
+          <div class="col-6">
+            <input type="tel" id="regPhone" class="form-control form-control-sm" required placeholder="เบอร์โทรศัพท์">
           </div>
         </div>
         <div class="mb-2">
-          <label class="form-label">ที่อยู่จัดส่งเริ่มต้น</label>
-          <textarea id="regAddress" class="form-control" rows="2" required placeholder="บ้านเลขที่ ตำบล อำเภอ จังหวัด รหัสไปรษณีย์"></textarea>
+          <textarea id="regAddress" class="form-control form-control-sm" rows="2" required placeholder="ที่อยู่จัดส่ง"></textarea>
         </div>
         <div class="row g-2 mb-3">
-          <div class="col-md-6">
-            <label class="form-label">ตั้งรหัสผ่าน</label>
-            <input type="password" id="regPassword" class="form-control" required minlength="4" placeholder="อย่างน้อย 4 ตัว">
+          <div class="col-6">
+            <input type="password" id="regPassword" class="form-control form-control-sm" required minlength="4" placeholder="ตั้งรหัสผ่าน">
           </div>
-          <div class="col-md-6">
-            <label class="form-label">ยืนยันรหัสผ่าน</label>
-            <input type="password" id="regConfirmPassword" class="form-control" required minlength="4" placeholder="กรอกรหัสผ่านอีกครั้ง">
+          <div class="col-6">
+            <input type="password" id="regConfirmPassword" class="form-control form-control-sm" required minlength="4" placeholder="ยืนยันรหัสผ่าน">
           </div>
         </div>
-        <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold">ยืนยันการสมัครสมาชิก</button>
+        <button type="submit" class="btn btn-shopee w-100 fw-medium py-2">สมัครสมาชิก</button>
       </form>
 
       <form id="forgotPasswordForm" class="d-none">
-        <h4 class="fw-bold text-center mb-2">รีเซ็ตรหัสผ่านใหม่</h4>
-        <p class="text-muted small text-center mb-3">กรอกอีเมลและเบอร์โทรศัพท์ที่ลงทะเบียนไว้เพื่อยืนยันตัวตน</p>
+        <h5 class="fw-bold mb-2">ตั้งรหัสผ่านใหม่</h5>
+        <p class="text-muted small mb-3">กรอกอีเมลและเบอร์โทรศัพท์ที่ลงทะเบียนไว้</p>
         <div class="mb-2">
-          <label class="form-label">อีเมลที่ลงทะเบียน</label>
-          <input type="email" id="fpEmail" class="form-control" required>
+          <input type="email" id="fpEmail" class="form-control form-control-sm" required placeholder="อีเมล">
         </div>
         <div class="mb-2">
-          <label class="form-label">เบอร์โทรศัพท์ที่ลงทะเบียน</label>
-          <input type="tel" id="fpPhone" class="form-control" required>
+          <input type="tel" id="fpPhone" class="form-control form-control-sm" required placeholder="เบอร์โทรศัพท์">
         </div>
         <div class="mb-3">
-          <label class="form-label">ตั้งรหัสผ่านใหม่</label>
-          <input type="password" id="fpNewPass" class="form-control" required minlength="4">
+          <input type="password" id="fpNewPass" class="form-control form-control-sm" required minlength="4" placeholder="รหัสผ่านใหม่">
         </div>
-        <div class="d-grid gap-2">
-          <button type="submit" class="btn btn-primary fw-bold">ตั้งรหัสผ่านใหม่</button>
-          <button type="button" class="btn btn-light btn-sm" onclick="toggleAuthMode('login')">← กลับหน้าเข้าสู่ระบบ</button>
-        </div>
+        <button type="submit" class="btn btn-shopee w-100 fw-medium mb-2">ยืนยันรหัสผ่านใหม่</button>
+        <button type="button" class="btn btn-light btn-sm w-100" onclick="toggleAuthMode('login')">← กลับ</button>
       </form>
     </div>
   </main>
@@ -136,26 +124,25 @@
       e.preventDefault();
       const pass = document.getElementById("regPassword").value;
       const confirmPass = document.getElementById("regConfirmPassword").value;
-      if (pass !== confirmPass) return showToast("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน!", "danger");
+      if (pass !== confirmPass) return showToast("รหัสผ่านไม่ตรงกัน!", "danger");
 
       const users = await getUsers();
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const phone = document.getElementById("regPhone").value.trim();
 
       if (users.some(u => u.email === email || u.phone === phone)) {
-        showToast("อีเมลหรือเบอร์โทรศัพท์นี้ถูกใช้งานแล้ว", "warning");
+        showToast("อีเมลหรือเบอร์โทรนี้ถูกใช้งานแล้ว", "warning");
         toggleAuthMode("login");
         return;
       }
 
-      const hashedPass = await hashPassword(pass);
       const newUser = {
         id: Date.now(),
         name: document.getElementById("regName").value.trim(),
         email,
         phone,
         address: document.getElementById("regAddress").value.trim(),
-        password: hashedPass,
+        password: await hashPassword(pass),
         status: "active",
         wishlist: [],
         createdAt: new Date().toLocaleDateString("th-TH")
@@ -164,8 +151,8 @@
       users.push(newUser);
       await saveUsers(users);
       setCurrentUser(newUser);
-      showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับคุณ ${newUser.name}!`, "success");
-      setTimeout(() => { window.location.href = "index.html"; }, 800);
+      showToast(`ยินดีต้อนรับคุณ ${newUser.name}!`, "success");
+      setTimeout(() => { window.location.href = "index.html"; }, 700);
     });
 
     document.getElementById("userLoginForm").addEventListener("submit", async function(e) {
@@ -176,8 +163,8 @@
       const users = await getUsers();
 
       const matched = users.find(u => (u.email === identifier || u.phone === identifier) && (u.password === hashedPass || u.password === password));
-      if (!matched) return showToast("อีเมล/เบอร์โทรศัพท์ หรือรหัสผ่านไม่ถูกต้อง", "danger");
-      if (matched.status === "suspended") return showToast("บัญชีของท่านถูกระงับการใช้งาน กรุณาติดต่อร้านค้า", "danger");
+      if (!matched) return showToast("ข้อมูลเข้าสู่ระบบไม่ถูกต้อง", "danger");
+      if (matched.status === "suspended") return showToast("บัญชีของท่านถูกระงับการใช้งาน", "danger");
 
       if (document.getElementById("rememberMe").checked) {
         localStorage.setItem("otop_remember_id", identifier);
@@ -186,8 +173,8 @@
       }
 
       setCurrentUser(matched);
-      showToast(`เข้าสู่ระบบสำเร็จ ยินดีต้อนรับคุณ ${matched.name}!`, "success");
-      setTimeout(() => { window.location.href = "index.html"; }, 700);
+      showToast(`ยินดีต้อนรับคุณ ${matched.name}!`, "success");
+      setTimeout(() => { window.location.href = "index.html"; }, 600);
     });
 
     document.getElementById("forgotPasswordForm").addEventListener("submit", async function(e) {
@@ -198,11 +185,11 @@
 
       const users = await getUsers();
       const idx = users.findIndex(u => u.email === email && u.phone === phone);
-      if (idx === -1) return showToast("ไม่พบข้อมูลสมาชิกที่ตรงกับอีเมลและเบอร์นี้", "danger");
+      if (idx === -1) return showToast("ไม่พบข้อมูลสมาชิก", "danger");
 
       users[idx].password = await hashPassword(newPass);
       await saveUsers(users);
-      showToast("ตั้งรหัสผ่านใหม่สำเร็จ กรุณาเข้าสู่ระบบ", "success");
+      showToast("เปลี่ยนรหัสผ่านสำเร็จ", "success");
       toggleAuthMode("login");
     });
 

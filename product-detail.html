@@ -3,32 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>รายละเอียดสินค้า - OTOP ชุมชน</title>
+  <title>รายละเอียดสินค้า - OTOP Shop</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f8f9fa; }
-    .thumb-img { width: 65px; height: 65px; object-fit: cover; cursor: pointer; border: 2px solid transparent; border-radius: 8px; }
-    .thumb-img.active { border-color: #198754; }
+    body { font-family: 'Prompt', sans-serif; background-color: #f5f5f5; }
+    .shopee-header { background: linear-gradient(-180deg, #f53d2d, #f63); color: white; }
+    .thumb-img { width: 68px; height: 68px; object-fit: cover; cursor: pointer; border: 2px solid #eee; border-radius: 4px; }
+    .thumb-img.active { border-color: #ee4d2d; }
+    .btn-add-cart {
+      background: rgba(255, 87, 34, 0.1);
+      border: 1px solid #ee4d2d;
+      color: #ee4d2d;
+    }
+    .btn-add-cart:hover { background: rgba(255, 87, 34, 0.18); color: #ee4d2d; }
+    .btn-buy-now { background: #ee4d2d; color: white; border: none; }
+    .btn-buy-now:hover { background: #d73211; color: white; }
   </style>
 </head>
 <body>
 
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <nav class="navbar shopee-header sticky-top shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-bold text-warning" href="index.html">🌿 OTOP ชุมชน</a>
+      <a class="navbar-brand fw-bold text-white d-flex align-items-center gap-2" href="index.html">
+        <span>←</span> <span>🛍️ OTOP Shop</span>
+      </a>
       <div class="d-flex gap-2 align-items-center">
-        <a href="cart.html" class="btn btn-outline-warning btn-sm position-relative">
-          🛒 ตะกร้า
-          <span id="cartBadge" class="badge rounded-pill bg-danger ms-1" style="display:none;">0</span>
+        <a href="cart.html" class="btn text-white position-relative p-2">
+          🛒
+          <span class="badge rounded-pill bg-white text-danger cart-badge-count position-absolute top-0 end-0" style="display:none; font-size:10px;">0</span>
         </a>
         <div id="userAuthSlot"></div>
-        <a href="index.html" class="btn btn-outline-light btn-sm">← หน้าร้าน</a>
       </div>
     </div>
   </nav>
 
-  <main class="container my-5" id="detailContainer"></main>
+  <main class="container my-4" id="detailContainer"></main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
@@ -43,13 +53,21 @@
       if (el) el.classList.add("active");
     }
 
+    function changeDetailQty(delta, maxStock) {
+      const input = document.getElementById("buyQty");
+      let val = Number(input.value) + delta;
+      if (val < 1) val = 1;
+      if (val > maxStock) val = maxStock;
+      input.value = val;
+    }
+
     function shareProduct(name) {
       const url = window.location.href;
       if (navigator.share) {
-        navigator.share({ title: name, text: `แนะนำสินค้าชุมชนคุณภาพ: ${name}`, url });
+        navigator.share({ title: name, url });
       } else {
         navigator.clipboard.writeText(url);
-        showToast("📋 คัดลอกลิงก์สินค้าเรียบร้อยแล้ว!", "info");
+        showToast("📋 คัดลอกลิงก์สินค้าแล้ว", "info");
       }
     }
 
@@ -78,81 +96,106 @@
             <div class="border-bottom pb-3 mb-3">
               <div class="d-flex justify-content-between">
                 <strong>${r.user}</strong>
-                <span class="text-warning">${"⭐".repeat(r.rating)}</span>
+                <span class="text-warning">${"★".repeat(r.rating)}</span>
               </div>
-              <p class="mb-0 text-secondary mt-1">${r.comment}</p>
+              <p class="mb-0 text-secondary mt-1 small">${r.comment}</p>
             </div>
           `).join("")
-        : `<p class="text-muted">ยังไม่มีรีวิวสำหรับสินค้านี้ เป็นคนแรกที่รีวิวเลย!</p>`;
+        : `<p class="text-muted small">ยังไม่มีรีวิวสำหรับสินค้านี้</p>`;
 
       container.innerHTML = `
-        <div class="card border-0 shadow-sm p-4 mb-5">
-          <div class="row g-4 align-items-start">
+        <div class="bg-white rounded shadow-sm p-3 p-md-4 mb-3">
+          <div class="row g-4">
             <div class="col-md-5">
-              <img id="mainProductImg" src="${images[0]}" class="img-fluid rounded w-100 border" style="max-height: 400px; object-fit: cover;" alt="${product.name}" onerror="this.src='https://placehold.co/600x400?text=OTOP+Product'">
+              <img id="mainProductImg" src="${images[0]}" class="img-fluid rounded w-100 border" style="aspect-ratio: 1/1; object-fit: cover;" alt="${product.name}" onerror="this.src='https://placehold.co/600x600?text=OTOP'">
               ${thumbsHtml}
             </div>
-            <div class="col-md-7">
-              <div class="d-flex justify-content-between align-items-start mb-2">
-                <div class="d-flex gap-2">
-                  <span class="badge bg-success">${product.category}</span>
-                  <span class="badge ${isOutOfStock ? 'bg-danger' : 'bg-secondary'}">
-                    ${isOutOfStock ? 'สินค้าหมด' : `คงเหลือ ${product.stock} ชิ้น`}
-                  </span>
+            <div class="col-md-7 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <span class="badge me-1" style="background:#ee4d2d;">OTOP แท้</span>
+                  <span class="fs-5 fw-bold">${product.name}</span>
                 </div>
-                <button class="btn btn-outline-secondary btn-sm" onclick="shareProduct('${product.name}')">🔗 แชร์สินค้า</button>
+                <button class="btn btn-light btn-sm border text-nowrap" onclick="shareProduct('${product.name}')">🔗 แชร์</button>
               </div>
-              <h2 class="fw-bold">${product.name}</h2>
-              <p class="text-muted mb-1">📍 แหล่งผลิต: ${product.community}</p>
-              <p class="text-warning fw-semibold">${getAverageRating(product.reviews)}</p>
-              <h3 class="text-success fw-bold my-3">฿${Number(product.price).toLocaleString()}</h3>
-              <p class="lead fs-6 text-secondary mb-4">${product.description}</p>
-              
-              <div class="d-flex align-items-center gap-3 flex-wrap">
-                <div style="width: 110px;">
-                  <input type="number" id="buyQty" class="form-control form-control-lg text-center" value="1" min="1" max="${product.stock}" ${isOutOfStock ? 'disabled' : ''}>
+
+              <div class="d-flex align-items-center gap-3 small mb-3">
+                <span>${getAverageRating(product.reviews)}</span>
+                <span class="text-muted">|</span>
+                <span class="text-muted">หมวดหมู่: ${product.category}</span>
+              </div>
+
+              <div class="p-3 rounded mb-3" style="background:#fafafa;">
+                <div class="fs-2 fw-bold" style="color:#ee4d2d;">฿${Number(product.price).toLocaleString()}</div>
+              </div>
+
+              <div class="mb-3 small">
+                <div class="text-muted mb-1">ผู้ผลิต / ชุมชน: <strong class="text-dark">📍 ${product.community}</strong></div>
+                <div class="text-muted">การจัดส่ง: <span class="text-dark">จัดส่งทั่วประเทศ (ค่าจัดส่ง ฿50)</span></div>
+              </div>
+
+              <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="small text-muted">จำนวน</span>
+                <div class="input-group" style="width: 130px;">
+                  <button class="btn btn-outline-secondary btn-sm" type="button" onclick="changeDetailQty(-1, ${product.stock})" ${isOutOfStock ? 'disabled' : ''}>-</button>
+                  <input type="number" id="buyQty" class="form-control form-control-sm text-center" value="1" min="1" max="${product.stock}" readonly>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" onclick="changeDetailQty(1, ${product.stock})" ${isOutOfStock ? 'disabled' : ''}>+</button>
                 </div>
-                <button class="btn ${isOutOfStock ? 'btn-secondary' : 'btn-success'} btn-lg px-4 fw-semibold"
+                <span class="small text-muted">มีสินค้าทั้งหมด ${product.stock} ชิ้น</span>
+              </div>
+
+              <div class="mt-auto d-flex gap-2 flex-wrap">
+                <button class="btn btn-add-cart btn-lg px-4 fs-6 fw-medium"
                   ${isOutOfStock ? 'disabled' : ''}
-                  onclick="addToCart(${product.id}, Number(document.getElementById('buyQty').value))">
-                  ${isOutOfStock ? 'สินค้าหมดชั่วคราว' : '🛒 หยิบใส่ตะกร้าสินค้า'}
+                  onclick="addToCart(${product.id}, Number(document.getElementById('buyQty').value), false)">
+                  🛒 เพิ่มไปยังรถเข็น
                 </button>
-                <button class="btn btn-outline-danger btn-lg" onclick="toggleWishlist(${product.id})">❤️ ถูกใจ</button>
+                <button class="btn btn-buy-now btn-lg px-5 fs-6 fw-medium"
+                  ${isOutOfStock ? 'disabled' : ''}
+                  onclick="addToCart(${product.id}, Number(document.getElementById('buyQty').value), true)">
+                  ${isOutOfStock ? 'สินค้าหมด' : 'ซื้อสินค้า'}
+                </button>
+                <button class="btn btn-outline-secondary btn-lg px-3 fs-6" onclick="toggleWishlist(${product.id})">❤️</button>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="row g-4">
+        <div class="bg-white rounded shadow-sm p-3 p-md-4 mb-3">
+          <h6 class="fw-bold p-2 rounded mb-3" style="background:#fafafa;">รายละเอียดสินค้า</h6>
+          <p class="text-secondary small mb-0" style="line-height: 1.8;">${product.description}</p>
+        </div>
+
+        <div class="row g-3">
           <div class="col-md-7">
-            <div class="card border-0 shadow-sm p-4">
-              <h4 class="fw-bold mb-4">ความคิดเห็นจากผู้ซื้อ (${product.reviews ? product.reviews.length : 0})</h4>
+            <div class="bg-white rounded shadow-sm p-3 p-md-4">
+              <h6 class="fw-bold mb-3">คะแนนและรีวิวสินค้า (${product.reviews ? product.reviews.length : 0})</h6>
               ${reviewsHtml}
             </div>
           </div>
           <div class="col-md-5">
-            <div class="card border-0 shadow-sm p-4">
-              <h4 class="fw-bold mb-3">เขียนรีวิวสินค้า</h4>
+            <div class="bg-white rounded shadow-sm p-3 p-md-4">
+              <h6 class="fw-bold mb-3">ให้คะแนนสินค้านี้</h6>
               <form id="reviewForm">
-                <div class="mb-3">
-                  <label class="form-label">ชื่อของคุณ</label>
-                  <input type="text" id="reviewerName" class="form-control" required value="${currentUser ? currentUser.name : ''}" placeholder="เช่น คุณสมหญิง">
+                <div class="mb-2">
+                  <label class="form-label small">ชื่อของคุณ</label>
+                  <input type="text" id="reviewerName" class="form-control form-control-sm" required value="${currentUser ? currentUser.name : ''}" placeholder="กรอกชื่อ">
                 </div>
-                <div class="mb-3">
-                  <label class="form-label">คะแนนความพึงพอใจ</label>
-                  <select id="reviewRating" class="form-select">
-                    <option value="5">⭐⭐⭐⭐⭐ (5 ดาว - ดีเยี่ยม)</option>
-                    <option value="4">⭐⭐⭐⭐ (4 ดาว - ดี)</option>
-                    <option value="3">⭐⭐⭐ (3 ดาว - ปานกลาง)</option>
-                    <option value="2">⭐⭐ (2 ดาว - พอใช้)</option>
-                    <option value="1">⭐ (1 ดาว - ควรปรับปรุง)</option>
+                <div class="mb-2">
+                  <label class="form-label small">คะแนน</label>
+                  <select id="reviewRating" class="form-select form-select-sm">
+                    <option value="5">★★★★★ (5 ดาว)</option>
+                    <option value="4">★★★★ (4 ดาว)</option>
+                    <option value="3">★★★ (3 ดาว)</option>
+                    <option value="2">★★ (2 ดาว)</option>
+                    <option value="1">★ (1 ดาว)</option>
                   </select>
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">ความคิดเห็น</label>
-                  <textarea id="reviewComment" class="form-control" rows="3" required placeholder="บอกเล่าความประทับใจเกี่ยวกับสินค้านี้..."></textarea>
+                  <label class="form-label small">ความคิดเห็น</label>
+                  <textarea id="reviewComment" class="form-control form-control-sm" rows="3" required placeholder="แบ่งปันความประทับใจ..."></textarea>
                 </div>
-                <button type="submit" class="btn btn-warning w-100 fw-bold">ส่งรีวิว</button>
+                <button type="submit" class="btn btn-buy-now btn-sm w-100 fw-medium py-2">ส่งรีวิว</button>
               </form>
             </div>
           </div>
@@ -170,7 +213,7 @@
         if (!target.reviews) target.reviews = [];
         target.reviews.push({ user, rating, comment });
         await saveProducts(allProducts);
-        showToast("ส่งรีวิวเรียบร้อยแล้ว ขอบคุณครับ!", "success");
+        showToast("ส่งรีวิวเรียบร้อยแล้ว", "success");
         renderDetail();
       });
     }

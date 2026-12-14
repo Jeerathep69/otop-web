@@ -84,49 +84,43 @@ const defaultShopSettings = {
   accountName: "กลุ่มวิสาหกิจชุมชน OTOP",
   lineUrl: "https://line.me",
   phone: "089-999-9999",
-  adminHash: "ac9689e2272427085e35b9d3e3e8be88cb3d895403347509cc52a57b06bb207f", // SHA-256 ของ admin1234
-  coupons: {
-    "OTOP50": { type: "fixed", value: 50, minSpend: 300 },
-    "OTOP10": { type: "percent", value: 10, minSpend: 500 }
-  }
+  shippingFee: 50,
+  adminHash: "ac9689e2272427085e35b9d3e3e8be88cb3d895403347509cc52a57b06bb207f"
 };
 
-// --- ระบบแจ้งเตือนแบบ Toast (แทน alert เดิม) ---
+// --- ระบบแจ้งเตือนแบบ Toast ---
 function showToast(message, type = "success") {
   let container = document.getElementById("globalToastContainer");
   if (!container) {
     container = document.createElement("div");
     container.id = "globalToastContainer";
-    container.className = "toast-container position-fixed bottom-0 end-0 p-3";
+    container.className = "toast-container position-fixed top-50 start-50 translate-middle p-3";
     container.style.zIndex = "9999";
     document.body.appendChild(container);
   }
   const bgMap = {
-    success: "bg-success text-white",
+    success: "bg-dark text-white",
     danger: "bg-danger text-white",
     warning: "bg-warning text-dark",
     info: "bg-dark text-white"
   };
   const toastEl = document.createElement("div");
-  toastEl.className = `toast align-items-center ${bgMap[type] || bgMap.success} border-0 shadow mb-2`;
+  toastEl.className = `toast align-items-center ${bgMap[type] || bgMap.success} border-0 shadow-lg rounded-3 px-2 py-1`;
   toastEl.setAttribute("role", "alert");
   toastEl.innerHTML = `
-    <div class="d-flex">
-      <div class="toast-body fw-semibold">${message}</div>
-      <button type="button" class="btn-close ${type === 'warning' ? '' : 'btn-close-white'} me-2 m-auto" data-bs-dismiss="toast"></button>
+    <div class="d-flex align-items-center">
+      <div class="toast-body fw-medium text-center">${message}</div>
     </div>
   `;
   container.appendChild(toastEl);
   if (window.bootstrap) {
-    const toast = new bootstrap.Toast(toastEl, { delay: 3200 });
+    const toast = new bootstrap.Toast(toastEl, { delay: 2000 });
     toast.show();
     toastEl.addEventListener("hidden.bs.toast", () => toastEl.remove());
-  } else {
-    alert(message);
   }
 }
 
-// --- เข้ารหัสรหัสผ่าน SHA-256 ---
+// --- เข้ารหัส SHA-256 ---
 async function hashPassword(text) {
   const msgUint8 = new TextEncoder().encode(text);
   const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
@@ -134,7 +128,7 @@ async function hashPassword(text) {
   return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-// --- สร้างรหัส PromptPay QR (มาตรฐาน EMVCo) ---
+// --- สร้างรหัส PromptPay QR ---
 function generatePromptPayPayload(target, amount) {
   const cleanTarget = target.replace(/[^0-9]/g, "");
   let formattedTarget = "";
@@ -153,7 +147,6 @@ function generatePromptPayPayload(target, amount) {
     payload += f("54", Number(amount).toFixed(2));
   }
   payload += "6304";
-  // คำนวณ CRC16-CCITT
   let crc = 0xFFFF;
   for (let i = 0; i < payload.length; i++) {
     crc ^= payload.charCodeAt(i) << 8;
@@ -165,7 +158,7 @@ function generatePromptPayPayload(target, amount) {
   return payload + crcHex;
 }
 
-// --- เชื่อมต่อ Firebase Realtime Database ---
+// --- เชื่อมต่อ Firebase ---
 async function dbGet(path) {
   const res = await fetch(`${DB_URL}/${path}.json`);
   return await res.json();
@@ -215,9 +208,9 @@ async function saveProducts(products) {
 }
 
 function getAverageRating(reviews) {
-  if (!reviews || reviews.length === 0) return "ยังไม่มีรีวิว";
+  if (!reviews || reviews.length === 0) return `<span class="text-muted">ยังไม่มีคะแนน</span>`;
   const sum = reviews.reduce((acc, r) => acc + Number(r.rating), 0);
-  return `⭐ ${(sum / reviews.length).toFixed(1)} (${reviews.length})`;
+  return `<span class="text-warning">★</span> ${(sum / reviews.length).toFixed(1)} <span class="text-muted">(${reviews.length})</span>`;
 }
 
 // --- จัดการตะกร้าสินค้า ---
@@ -230,7 +223,7 @@ function saveCart(cart) {
   updateCartBadge();
 }
 
-async function addToCart(productId, qty = 1) {
+async function addToCart(productId, qty = 1, goCheckout = false) {
   const products = await getProducts();
   const product = products.find(p => p.id === productId);
   if (!product) return;
@@ -242,23 +235,27 @@ async function addToCart(productId, qty = 1) {
   const currentQty = existing ? existing.qty : 0;
 
   if (currentQty + qty > product.stock) {
-    return showToast(`ไม่สามารถเพิ่มได้ สินค้าคงเหลือเพียง ${product.stock} ชิ้น`, "warning");
+    return showToast(`สินค้าคงเหลือเพียง ${product.stock} ชิ้น`, "warning");
   }
 
   if (existing) existing.qty += qty;
   else cart.push({ productId, qty });
 
   saveCart(cart);
-  showToast(`🛒 เพิ่ม "${product.name}" ลงตะกร้าแล้ว!`, "success");
+  if (goCheckout) {
+    window.location.href = "cart.html";
+  } else {
+    showToast(`✓ เพิ่มลงรถเข็นแล้ว`, "success");
+  }
 }
 
 function updateCartBadge() {
-  const badge = document.getElementById("cartBadge");
-  if (!badge) return;
   const cart = getCart();
   const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-  badge.textContent = totalItems;
-  badge.style.display = totalItems > 0 ? "inline-block" : "none";
+  document.querySelectorAll(".cart-badge-count").forEach(badge => {
+    badge.textContent = totalItems;
+    badge.style.display = totalItems > 0 ? "inline-block" : "none";
+  });
 }
 
 // --- จัดการคำสั่งซื้อ ---
@@ -272,7 +269,7 @@ async function saveOrders(orders) {
   await dbSet("orders", orders);
 }
 
-// --- ย่อขนาดรูปภาพอัตโนมัติ ---
+// --- ย่อขนาดรูปภาพ ---
 function compressImage(file, maxWidth = 650, quality = 0.72) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -319,14 +316,14 @@ function setCurrentUser(user) {
 
 function logoutUser() {
   localStorage.removeItem("otop_current_user");
-  showToast("ออกจากระบบเรียบร้อยแล้ว", "info");
+  showToast("ออกจากระบบแล้ว", "info");
   setTimeout(() => { window.location.href = "index.html"; }, 600);
 }
 
 async function toggleWishlist(productId) {
   const current = getCurrentUser();
   if (!current) {
-    showToast("กรุณาเข้าสู่ระบบเพื่อบันทึกสินค้าที่ถูกใจ", "warning");
+    showToast("กรุณาเข้าสู่ระบบก่อนกดถูกใจ", "warning");
     setTimeout(() => { window.location.href = "auth.html"; }, 800);
     return;
   }
@@ -338,10 +335,10 @@ async function toggleWishlist(productId) {
   const exists = users[idx].wishlist.includes(productId);
   if (exists) {
     users[idx].wishlist = users[idx].wishlist.filter(id => id !== productId);
-    showToast("นำออกจากรายการโปรดแล้ว", "info");
+    showToast("นำออกจากรายการที่ถูกใจแล้ว", "info");
   } else {
     users[idx].wishlist.push(productId);
-    showToast("❤️ บันทึกลงสินค้าที่ถูกใจแล้ว", "success");
+    showToast("❤️ เพิ่มในรายการที่ถูกใจแล้ว", "success");
   }
   await saveUsers(users);
   setCurrentUser(users[idx]);
@@ -356,12 +353,12 @@ function renderUserNavbar() {
   if (user) {
     authSlot.innerHTML = `
       <div class="dropdown">
-        <button class="btn btn-light btn-sm dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown">
-          👤 ${user.name}
+        <button class="btn btn-light btn-sm dropdown-toggle fw-semibold rounded-pill px-3" type="button" data-bs-toggle="dropdown">
+          👤 ${user.name.split(" ")[0]}
         </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-          <li><a class="dropdown-item" href="profile.html?tab=info">📝 ข้อมูลส่วนตัวและที่อยู่</a></li>
-          <li><a class="dropdown-item" href="profile.html?tab=orders">📦 ประวัติการสั่งซื้อของฉัน</a></li>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+          <li><a class="dropdown-item" href="profile.html?tab=info">📝 บัญชีของฉัน</a></li>
+          <li><a class="dropdown-item" href="profile.html?tab=orders">📦 การซื้อของฉัน</a></li>
           <li><a class="dropdown-item" href="profile.html?tab=wishlist">❤️ สินค้าที่ถูกใจ</a></li>
           <li><hr class="dropdown-divider"></li>
           <li><button class="dropdown-item text-danger" onclick="logoutUser()">🚪 ออกจากระบบ</button></li>
@@ -369,34 +366,73 @@ function renderUserNavbar() {
       </div>
     `;
   } else {
-    authSlot.innerHTML = `<a href="auth.html" class="btn btn-warning btn-sm fw-semibold px-3">เข้าสู่ระบบ / สมัครสมาชิก</a>`;
+    authSlot.innerHTML = `
+      <div class="d-flex align-items-center gap-2 text-white small">
+        <a href="auth.html" class="text-white text-decoration-none fw-semibold">สมัครใหม่</a>
+        <span class="opacity-50">|</span>
+        <a href="auth.html" class="text-white text-decoration-none fw-semibold">เข้าสู่ระบบ</a>
+      </div>
+    `;
   }
 }
 
-// --- ปุ่มติดต่อร้านค้าลอยมุมขวาล่าง ---
-async function renderFloatingContact() {
+// --- แถบเมนูล่างสำหรับมือถือสไตล์ Shopee + ปุ่มแชทร้านค้า ---
+async function renderShopeeChrome() {
   if (window.location.pathname.includes("admin.html")) return;
   const settings = await getShopSettings();
-  const btn = document.createElement("div");
-  btn.style.cssText = "position:fixed; bottom:75px; right:18px; z-index:999;";
-  btn.innerHTML = `
+  const user = getCurrentUser();
+  const path = window.location.pathname;
+
+  // ปุ่มแชทมุมขวาล่าง
+  const chatBtn = document.createElement("div");
+  chatBtn.style.cssText = "position:fixed; bottom:72px; right:14px; z-index:990;";
+  chatBtn.innerHTML = `
     <div class="dropdown dropup">
-      <button class="btn btn-success rounded-circle shadow-lg d-flex align-items-center justify-content-center" 
-        style="width:52px; height:52px; font-size:22px;" data-bs-toggle="dropdown" title="ติดต่อสอบถามร้านค้า">
-        💬
+      <button class="btn text-white rounded-3 shadow d-flex align-items-center gap-1 px-3 py-2 fw-semibold"
+        style="background-color:#ee4d2d;" data-bs-toggle="dropdown">
+        💬 <span class="d-none d-sm-inline">แชท</span>
       </button>
       <ul class="dropdown-menu dropdown-menu-end shadow border-0 mb-2">
-        <li class="px-3 py-1 small text-muted fw-bold">ติดต่อสอบถามชุมชน</li>
+        <li class="px-3 py-1 small text-muted fw-bold">ติดต่อร้านค้าชุมชน</li>
         <li><a class="dropdown-item" href="${settings.lineUrl}" target="_blank">💚 แชทผ่าน LINE</a></li>
         <li><a class="dropdown-item" href="tel:${settings.phone}">📞 โทร: ${settings.phone}</a></li>
       </ul>
     </div>
   `;
-  document.body.appendChild(btn);
+  document.body.appendChild(chatBtn);
+
+  // แถบ Bottom Nav บนมือถือ
+  const mobileNav = document.createElement("nav");
+  mobileNav.className = "d-lg-none fixed-bottom bg-white border-top shadow-sm py-1";
+  mobileNav.style.zIndex = "995";
+  mobileNav.innerHTML = `
+    <div class="d-flex justify-content-around text-center small">
+      <a href="index.html" class="text-decoration-none ${path.endsWith('index.html') || path.endsWith('/') ? 'text-danger fw-bold' : 'text-secondary'}">
+        <div style="font-size:18px;">🏠</div>
+        <div style="font-size:11px;">หน้าแรก</div>
+      </a>
+      <a href="cart.html" class="text-decoration-none position-relative ${path.includes('cart.html') && !window.location.search.includes('track') ? 'text-danger fw-bold' : 'text-secondary'}">
+        <div style="font-size:18px;">🛒</div>
+        <div style="font-size:11px;">รถเข็น</div>
+        <span class="badge rounded-pill bg-danger cart-badge-count position-absolute top-0 start-50 translate-middle-x" style="font-size:9px; display:none;">0</span>
+      </a>
+      <a href="cart.html?tab=track" class="text-decoration-none ${window.location.search.includes('track') ? 'text-danger fw-bold' : 'text-secondary'}">
+        <div style="font-size:18px;">🚚</div>
+        <div style="font-size:11px;">ติดตามพัสดุ</div>
+      </a>
+      <a href="${user ? 'profile.html' : 'auth.html'}" class="text-decoration-none ${path.includes('profile.html') || path.includes('auth.html') ? 'text-danger fw-bold' : 'text-secondary'}">
+        <div style="font-size:18px;">👤</div>
+        <div style="font-size:11px;">ฉัน</div>
+      </a>
+    </div>
+  `;
+  document.body.appendChild(mobileNav);
+  document.body.style.paddingBottom = "65px";
+  updateCartBadge();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   updateCartBadge();
   renderUserNavbar();
-  renderFloatingContact();
+  renderShopeeChrome();
 });

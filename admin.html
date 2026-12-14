@@ -3,35 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบจัดการร้านค้า OTOP (Admin)</title>
+  <title>Seller Centre - ระบบจัดการร้านค้า OTOP</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f4f6f9; }
+    body { font-family: 'Prompt', sans-serif; background-color: #f5f5f5; }
+    .seller-nav { background: #ee4d2d; color: white; }
+    .btn-shopee { background: #ee4d2d; color: white; border: none; }
+    .btn-shopee:hover { background: #d73211; color: white; }
+    .nav-pills .nav-link.active { background-color: #ee4d2d; }
+    .nav-pills .nav-link { color: #333; }
   </style>
 </head>
 <body>
 
-  <nav class="navbar navbar-dark bg-dark">
+  <nav class="navbar seller-nav shadow-sm">
     <div class="container">
-      <a class="navbar-brand fw-bold text-warning" href="index.html">⚙️ ระบบหลังบ้าน OTOP</a>
+      <a class="navbar-brand fw-bold text-white" href="index.html">🛍️ OTOP Seller Centre</a>
       <div class="d-flex gap-2">
         <a href="index.html" class="btn btn-outline-light btn-sm">ดูหน้าร้าน</a>
-        <button id="logoutBtn" class="btn btn-danger btn-sm d-none" onclick="logout()">ออกจากระบบ</button>
+        <button id="logoutBtn" class="btn btn-dark btn-sm d-none" onclick="logout()">ออกจากระบบ</button>
       </div>
     </div>
   </nav>
 
   <!-- หน้าเข้าสู่ระบบแอดมิน -->
   <div id="loginSection" class="container my-5" style="max-width: 400px;">
-    <div class="card border-0 shadow-sm p-4">
-      <h4 class="fw-bold text-center mb-3">เข้าสู่ระบบผู้ดูแลร้าน</h4>
+    <div class="bg-white rounded shadow-sm p-4">
+      <h5 class="fw-bold text-center mb-3">เข้าสู่ระบบ Seller Centre</h5>
       <form id="loginForm">
         <div class="mb-3">
-          <label class="form-label">รหัสผ่านผู้ดูแล</label>
+          <label class="form-label small">รหัสผ่านผู้ขาย (รหัสเริ่มต้น: <code>admin1234</code>)</label>
           <input type="password" id="adminPass" class="form-control" required placeholder="กรอกรหัสผ่าน">
         </div>
-        <button type="submit" class="btn btn-dark w-100 fw-bold">เข้าสู่ระบบ</button>
+        <button type="submit" class="btn btn-shopee w-100 fw-medium">เข้าสู่ระบบ</button>
       </form>
     </div>
   </div>
@@ -40,64 +45,64 @@
   <main id="adminPanel" class="container my-4 d-none">
     <div class="row g-3 mb-4">
       <div class="col-6 col-md-3">
-        <div class="card border-0 shadow-sm p-3 border-start border-success border-4">
-          <small class="text-muted">ยอดขายรวม (ไม่รวมยกเลิก)</small>
-          <h3 class="fw-bold text-success mb-0" id="statSales">฿0</h3>
+        <div class="bg-white rounded shadow-sm p-3 border-start border-danger border-4">
+          <small class="text-muted">ยอดขายรวม</small>
+          <h4 class="fw-bold mb-0" style="color:#ee4d2d;" id="statSales">฿0</h4>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="card border-0 shadow-sm p-3 border-start border-primary border-4">
+        <div class="bg-white rounded shadow-sm p-3 border-start border-primary border-4">
           <small class="text-muted">คำสั่งซื้อทั้งหมด</small>
-          <h3 class="fw-bold text-primary mb-0" id="statOrders">0 รายการ</h3>
+          <h4 class="fw-bold text-primary mb-0" id="statOrders">0 รายการ</h4>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="card border-0 shadow-sm p-3 border-start border-warning border-4">
-          <small class="text-muted">จำนวนสินค้าในระบบ</small>
-          <h3 class="fw-bold text-dark mb-0" id="statProducts">0 รายการ</h3>
+        <div class="bg-white rounded shadow-sm p-3 border-start border-success border-4">
+          <small class="text-muted">สินค้าในร้าน</small>
+          <h4 class="fw-bold text-success mb-0" id="statProducts">0 รายการ</h4>
         </div>
       </div>
       <div class="col-6 col-md-3">
-        <div class="card border-0 shadow-sm p-3 border-start border-danger border-4">
+        <div class="bg-white rounded shadow-sm p-3 border-start border-warning border-4">
           <small class="text-muted">สมาชิกทั้งหมด</small>
-          <h3 class="fw-bold text-danger mb-0" id="statUsers">0 คน</h3>
+          <h4 class="fw-bold text-dark mb-0" id="statUsers">0 คน</h4>
         </div>
       </div>
     </div>
 
-    <ul class="nav nav-pills mb-4 bg-white p-2 rounded shadow-sm flex-wrap gap-1">
+    <ul class="nav nav-pills mb-3 bg-white p-2 rounded shadow-sm flex-wrap gap-1">
       <li class="nav-item">
-        <button class="nav-link active fw-semibold" id="nav-orders" onclick="showAdminTab('orders')">📦 คำสั่งซื้อ & สลิป</button>
+        <button class="nav-link active fw-medium small" id="nav-orders" onclick="showAdminTab('orders')">📦 คำสั่งซื้อ & สลิป</button>
       </li>
       <li class="nav-item">
-        <button class="nav-link fw-semibold" id="nav-products" onclick="showAdminTab('products')">🏷️ สินค้าและสต็อก</button>
+        <button class="nav-link fw-medium small" id="nav-products" onclick="showAdminTab('products')">🏷️ สินค้าของฉัน</button>
       </li>
       <li class="nav-item">
-        <button class="nav-link fw-semibold" id="nav-users" onclick="showAdminTab('users')">👥 จัดการสมาชิก</button>
+        <button class="nav-link fw-medium small" id="nav-users" onclick="showAdminTab('users')">👥 ลูกค้า / สมาชิก</button>
       </li>
       <li class="nav-item">
-        <button class="nav-link fw-semibold" id="nav-settings" onclick="showAdminTab('settings')">⚙️ ตั้งค่าร้าน & ความปลอดภัย</button>
+        <button class="nav-link fw-medium small" id="nav-settings" onclick="showAdminTab('settings')">⚙️ ตั้งค่าร้านค้า</button>
       </li>
       <li class="nav-item">
-        <button class="nav-link fw-semibold" id="nav-backup" onclick="showAdminTab('backup')">💾 สำรองข้อมูล</button>
+        <button class="nav-link fw-medium small" id="nav-backup" onclick="showAdminTab('backup')">💾 สำรองข้อมูล</button>
       </li>
     </ul>
 
-    <!-- แท็บ 1: จัดการคำสั่งซื้อ + ดูสลิป + ใส่เลขพัสดุ -->
-    <div id="tab-orders" class="card border-0 shadow-sm p-4">
+    <!-- แท็บ 1: คำสั่งซื้อ -->
+    <div id="tab-orders" class="bg-white rounded shadow-sm p-4">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">รายการคำสั่งซื้อจากลูกค้า</h5>
-        <button class="btn btn-outline-primary btn-sm" onclick="refreshAllAdmin()">🔄 รีเฟรชข้อมูลล่าสุด</button>
+        <h6 class="fw-bold mb-0">รายการคำสั่งซื้อ</h6>
+        <button class="btn btn-outline-secondary btn-sm" onclick="refreshAllAdmin()">🔄 รีเฟรช</button>
       </div>
       <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table class="table table-hover align-middle small">
           <thead class="table-light">
             <tr>
               <th>รหัส / วันที่</th>
-              <th>ข้อมูลลูกค้า</th>
-              <th>รายการ & การชำระเงิน</th>
+              <th>ลูกค้า</th>
+              <th>รายการ & สลิป</th>
               <th>ยอดสุทธิ</th>
-              <th>จัดส่ง / เลขพัสดุ</th>
+              <th>สถานะ / เลขพัสดุ</th>
             </tr>
           </thead>
           <tbody id="adminOrdersTable"></tbody>
@@ -105,22 +110,22 @@
       </div>
     </div>
 
-    <!-- แท็บ 2: จัดการสินค้าและสต็อก (รองรับหลายรูป) -->
+    <!-- แท็บ 2: สินค้า -->
     <div id="tab-products" class="d-none">
-      <div class="row g-4">
+      <div class="row g-3">
         <div class="col-lg-4">
-          <div class="card border-0 shadow-sm p-4">
-            <h5 class="fw-bold mb-3" id="formTitle">➕ เพิ่มสินค้าใหม่</h5>
+          <div class="bg-white rounded shadow-sm p-4">
+            <h6 class="fw-bold mb-3" id="formTitle">➕ เพิ่มสินค้าใหม่</h6>
             <form id="productForm">
               <input type="hidden" id="editId">
               <div class="mb-2">
-                <label class="form-label">ชื่อสินค้า</label>
-                <input type="text" id="pName" class="form-control" required placeholder="เช่น กระเป๋าสานผักตบชวา">
+                <label class="form-label small">ชื่อสินค้า</label>
+                <input type="text" id="pName" class="form-control form-control-sm" required>
               </div>
               <div class="row g-2 mb-2">
                 <div class="col-7">
-                  <label class="form-label">หมวดหมู่</label>
-                  <select id="pCategory" class="form-select">
+                  <label class="form-label small">หมวดหมู่</label>
+                  <select id="pCategory" class="form-select form-select-sm">
                     <option value="ผ้าและเครื่องแต่งกาย">ผ้าและเครื่องแต่งกาย</option>
                     <option value="อาหาร">อาหาร</option>
                     <option value="เครื่องดื่ม">เครื่องดื่ม</option>
@@ -128,44 +133,43 @@
                   </select>
                 </div>
                 <div class="col-5">
-                  <label class="form-label">ราคา (บาท)</label>
-                  <input type="number" id="pPrice" class="form-control" required min="1" placeholder="250">
+                  <label class="form-label small">ราคา (บาท)</label>
+                  <input type="number" id="pPrice" class="form-control form-control-sm" required min="1">
                 </div>
               </div>
               <div class="mb-2">
-                <label class="form-label">จำนวนสต็อกคงเหลือ (ชิ้น)</label>
-                <input type="number" id="pStock" class="form-control" required min="0" value="10">
+                <label class="form-label small">สต็อก (ชิ้น)</label>
+                <input type="number" id="pStock" class="form-control form-control-sm" required min="0" value="10">
               </div>
               <div class="mb-2">
-                <label class="form-label">กลุ่มผู้ผลิต / ชุมชน</label>
-                <input type="text" id="pCommunity" class="form-control" required placeholder="เช่น กลุ่มแม่บ้าน อ.แม่จัน">
+                <label class="form-label small">กลุ่มผู้ผลิต / ชุมชน</label>
+                <input type="text" id="pCommunity" class="form-control form-control-sm" required>
               </div>
               <div class="mb-2">
-                <label class="form-label">รูปภาพสินค้า (เลือกได้สูงสุด 4 รูป)</label>
-                <input type="file" id="pImageFiles" class="form-control mb-1" accept="image/*" multiple>
-                <small class="text-muted d-block mb-1">รูปแรกจะเป็นรูปปกหลัก (ย่อขนาดให้อัตโนมัติ)</small>
+                <label class="form-label small">รูปภาพสินค้า (สูงสุด 4 รูป)</label>
+                <input type="file" id="pImageFiles" class="form-control form-control-sm mb-1" accept="image/*" multiple>
                 <div id="galleryPreview" class="d-flex gap-1 flex-wrap mt-1"></div>
               </div>
               <div class="mb-3">
-                <label class="form-label">รายละเอียดสินค้า</label>
-                <textarea id="pDesc" class="form-control" rows="2" required placeholder="บรรยายจุดเด่นของสินค้า..."></textarea>
+                <label class="form-label small">รายละเอียดสินค้า</label>
+                <textarea id="pDesc" class="form-control form-control-sm" rows="2" required></textarea>
               </div>
               <div class="d-grid gap-2">
-                <button type="submit" class="btn btn-success fw-bold" id="saveBtn">บันทึกสินค้า</button>
-                <button type="button" class="btn btn-secondary d-none" id="cancelEditBtn" onclick="resetForm()">ยกเลิกการแก้ไข</button>
+                <button type="submit" class="btn btn-shopee fw-medium" id="saveBtn">บันทึกสินค้า</button>
+                <button type="button" class="btn btn-secondary btn-sm d-none" id="cancelEditBtn" onclick="resetForm()">ยกเลิก</button>
               </div>
             </form>
           </div>
         </div>
 
         <div class="col-lg-8">
-          <div class="card border-0 shadow-sm p-4">
+          <div class="bg-white rounded shadow-sm p-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h5 class="fw-bold mb-0">รายการสินค้าทั้งหมด</h5>
+              <h6 class="fw-bold mb-0">สินค้าทั้งหมดในร้าน</h6>
               <button class="btn btn-outline-secondary btn-sm" onclick="resetDefaultData()">รีเซ็ตข้อมูลตัวอย่าง</button>
             </div>
             <div class="table-responsive">
-              <table class="table table-hover align-middle">
+              <table class="table table-hover align-middle small">
                 <thead class="table-light">
                   <tr>
                     <th>รูป</th>
@@ -183,18 +187,18 @@
       </div>
     </div>
 
-    <!-- แท็บ 3: จัดการสมาชิก -->
+    <!-- แท็บ 3: สมาชิก -->
     <div id="tab-users" class="d-none">
-      <div class="card border-0 shadow-sm p-4">
-        <h5 class="fw-bold mb-3">👥 รายชื่อสมาชิกในระบบ</h5>
+      <div class="bg-white rounded shadow-sm p-4">
+        <h6 class="fw-bold mb-3">👥 รายชื่อลูกค้าสมาชิก</h6>
         <div class="table-responsive">
-          <table class="table table-hover align-middle">
+          <table class="table table-hover align-middle small">
             <thead class="table-light">
               <tr>
                 <th>ชื่อสมาชิก</th>
                 <th>อีเมล / เบอร์โทร</th>
                 <th>ยอดสั่งซื้อสะสม</th>
-                <th>สถานะบัญชี</th>
+                <th>สถานะ</th>
                 <th class="text-end">จัดการ</th>
               </tr>
             </thead>
@@ -204,72 +208,75 @@
       </div>
     </div>
 
-    <!-- แท็บ 4: ตั้งค่าร้านค้า & ความปลอดภัย -->
+    <!-- แท็บ 4: ตั้งค่าร้านค้า -->
     <div id="tab-settings" class="d-none">
-      <div class="row g-4">
+      <div class="row g-3">
         <div class="col-md-6">
-          <div class="card border-0 shadow-sm p-4">
-            <h5 class="fw-bold mb-3">💳 ตั้งค่าบัญชีพร้อมเพย์ & ช่องทางติดต่อ</h5>
+          <div class="bg-white rounded shadow-sm p-4">
+            <h6 class="fw-bold mb-3">💳 ตั้งค่าพร้อมเพย์ ค่าจัดส่ง & ติดต่อ</h6>
             <form id="shopSettingsForm">
               <div class="mb-2">
-                <label class="form-label">เบอร์พร้อมเพย์ / เลขบัตรประชาชน (สำหรับสร้าง QR)</label>
-                <input type="text" id="setPromptPay" class="form-control" required>
+                <label class="form-label small">เบอร์พร้อมเพย์ / เลขบัตรประชาชน</label>
+                <input type="text" id="setPromptPay" class="form-control form-control-sm" required>
               </div>
               <div class="mb-2">
-                <label class="form-label">ชื่อบัญชีรับเงิน</label>
-                <input type="text" id="setAccountName" class="form-control" required>
+                <label class="form-label small">ชื่อบัญชีรับเงิน</label>
+                <input type="text" id="setAccountName" class="form-control form-control-sm" required>
               </div>
               <div class="mb-2">
-                <label class="form-label">ลิงก์ LINE OA / แชทร้านค้า</label>
-                <input type="url" id="setLineUrl" class="form-control" required>
+                <label class="form-label small">ค่าจัดส่งมาตรฐาน (บาท)</label>
+                <input type="number" id="setShippingFee" class="form-control form-control-sm" required min="0">
+              </div>
+              <div class="mb-2">
+                <label class="form-label small">ลิงก์ LINE ร้านค้า</label>
+                <input type="url" id="setLineUrl" class="form-control form-control-sm" required>
               </div>
               <div class="mb-3">
-                <label class="form-label">เบอร์โทรศัพท์ติดต่อร้านค้า</label>
-                <input type="text" id="setPhone" class="form-control" required>
+                <label class="form-label small">เบอร์โทรศัพท์ร้านค้า</label>
+                <input type="text" id="setPhone" class="form-control form-control-sm" required>
               </div>
-              <button type="submit" class="btn btn-success fw-bold">บันทึกการตั้งค่าร้าน</button>
+              <button type="submit" class="btn btn-shopee fw-medium">บันทึกการตั้งค่า</button>
             </form>
           </div>
         </div>
         <div class="col-md-6">
-          <div class="card border-0 shadow-sm p-4">
-            <h5 class="fw-bold mb-3">🔐 เปลี่ยนรหัสผ่านผู้ดูแลระบบ (Admin)</h5>
+          <div class="bg-white rounded shadow-sm p-4">
+            <h6 class="fw-bold mb-3">🔐 เปลี่ยนรหัสผ่านผู้ดูแล (Admin)</h6>
             <form id="adminPassForm">
               <div class="mb-3">
-                <label class="form-label">ตั้งรหัสผ่านแอดมินใหม่ (เข้ารหัส SHA-256)</label>
-                <input type="password" id="newAdminPass" class="form-control" required minlength="6" placeholder="อย่างน้อย 6 ตัวอักษร">
+                <label class="form-label small">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+                <input type="password" id="newAdminPass" class="form-control form-control-sm" required minlength="6">
               </div>
-              <button type="submit" class="btn btn-warning fw-bold">อัปเดตรหัสผ่านแอดมิน</button>
+              <button type="submit" class="btn btn-dark fw-medium">อัปเดตรหัสผ่าน</button>
             </form>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- แท็บ 5: สำรอง / กู้คืนข้อมูล -->
+    <!-- แท็บ 5: สำรองข้อมูล -->
     <div id="tab-backup" class="d-none">
-      <div class="card border-0 shadow-sm p-4" style="max-width: 600px;">
-        <h5 class="fw-bold mb-2">💾 สำรองและกู้คืนข้อมูลออนไลน์</h5>
-        <p class="text-muted small">สำรองรายการสินค้า คำสั่งซื้อ และสมาชิกทั้งหมดเก็บไว้เป็นไฟล์ .json</p>
-        <div class="d-flex gap-2 mb-4">
-          <button class="btn btn-primary fw-semibold" onclick="exportData()">⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)</button>
+      <div class="bg-white rounded shadow-sm p-4" style="max-width: 550px;">
+        <h6 class="fw-bold mb-2">💾 สำรองและกู้คืนข้อมูล</h6>
+        <p class="text-muted small">ดาวน์โหลดหรืออัปโหลดไฟล์สำรองข้อมูล (.json) ขึ้นระบบ Cloud</p>
+        <div class="mb-3">
+          <button class="btn btn-primary btn-sm fw-medium" onclick="exportData()">⬇️ ดาวน์โหลดไฟล์สำรองข้อมูล (.json)</button>
         </div>
         <hr>
-        <label class="form-label fw-semibold">กู้คืนข้อมูลจากไฟล์สำรอง (.json) ขึ้น Cloud</label>
-        <div class="input-group">
+        <div class="input-group input-group-sm">
           <input type="file" id="importFile" class="form-control" accept=".json">
-          <button class="btn btn-warning fw-bold" onclick="importData()">⬆️ อัปโหลดขึ้น Cloud</button>
+          <button class="btn btn-shopee fw-medium" onclick="importData()">⬆️ อัปโหลดขึ้น Cloud</button>
         </div>
       </div>
     </div>
   </main>
 
-  <!-- Modal ดูรูปสลิปโอนเงิน -->
+  <!-- Modal ดูสลิป -->
   <div class="modal fade" id="slipModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title fw-bold">🧾 หลักฐานการโอนเงิน (สลิป)</h5>
+          <h6 class="modal-title fw-bold">🧾 หลักฐานการโอนเงิน</h6>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body text-center">
@@ -306,7 +313,7 @@
         sessionStorage.setItem("otop_admin", "true");
         checkAuth();
       } else {
-        showToast("รหัสผ่านผู้ดูแลไม่ถูกต้อง!", "danger");
+        showToast("รหัสผ่านไม่ถูกต้อง!", "danger");
       }
     });
 
@@ -338,6 +345,7 @@
 
       document.getElementById("setPromptPay").value = settings.promptpayId;
       document.getElementById("setAccountName").value = settings.accountName;
+      document.getElementById("setShippingFee").value = settings.shippingFee ?? 50;
       document.getElementById("setLineUrl").value = settings.lineUrl;
       document.getElementById("setPhone").value = settings.phone;
 
@@ -354,14 +362,14 @@
     function renderOrdersTable(orders) {
       const tbody = document.getElementById("adminOrdersTable");
       if (orders.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">ยังไม่มีคำสั่งซื้อเข้ามา</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">ยังไม่มีคำสั่งซื้อ</td></tr>`;
         return;
       }
 
       tbody.innerHTML = orders.map(o => `
         <tr>
           <td>
-            <div class="fw-bold text-primary">${o.orderId}</div>
+            <div class="fw-bold" style="color:#ee4d2d;">${o.orderId}</div>
             <small class="text-muted">${o.date}</small>
           </td>
           <td>
@@ -369,14 +377,14 @@
             <small class="text-muted">${o.customerAddress}</small>
           </td>
           <td>
-            ${o.items.map(i => `<div class="small">• ${i.name} (x${i.qty})</div>`).join("")}
+            ${o.items.map(i => `<div>• ${i.name} (x${i.qty})</div>`).join("")}
             <div class="mt-1">
               <span class="badge bg-light text-dark border">${o.paymentMethod}</span>
               ${o.slipImage ? `<button class="btn btn-info btn-sm py-0 px-2 ms-1 text-white" onclick="viewSlip('${o.slipImage}')">🧾 ดูสลิป</button>` : ''}
             </div>
           </td>
-          <td class="fw-bold text-success">฿${o.total.toLocaleString()}</td>
-          <td style="min-width: 210px;">
+          <td class="fw-bold" style="color:#ee4d2d;">฿${o.total.toLocaleString()}</td>
+          <td style="min-width: 200px;">
             <select class="form-select form-select-sm mb-1" onchange="updateOrderStatus('${o.orderId}', this.value)">
               <option value="รอดำเนินการ" ${o.status === 'รอดำเนินการ' ? 'selected' : ''}>🟡 รอดำเนินการ</option>
               <option value="กำลังจัดส่ง" ${o.status === 'กำลังจัดส่ง' ? 'selected' : ''}>🔵 กำลังจัดส่ง</option>
@@ -385,7 +393,7 @@
             </select>
             <div class="input-group input-group-sm">
               <input type="text" id="trk-${o.orderId}" class="form-control" placeholder="ขนส่ง + เลขพัสดุ" value="${o.trackingNumber ? (o.trackingCarrier + ' ' + o.trackingNumber).trim() : ''}">
-              <button class="btn btn-outline-primary" onclick="saveTracking('${o.orderId}')" title="บันทึกเลขพัสดุ">บันทึก</button>
+              <button class="btn btn-outline-secondary" onclick="saveTracking('${o.orderId}')">บันทึก</button>
             </div>
           </td>
         </tr>
@@ -405,7 +413,7 @@
         order.status = "กำลังจัดส่ง";
       }
       await saveOrders(orders);
-      showToast(`บันทึกเลขพัสดุของ ${orderId} เรียบร้อยแล้ว`, "success");
+      showToast(`บันทึกเลขพัสดุแล้ว`, "success");
       refreshAllAdmin();
     }
 
@@ -425,7 +433,7 @@
 
       order.status = newStatus;
       await saveOrders(orders);
-      showToast("อัปเดตสถานะคำสั่งซื้อแล้ว", "success");
+      showToast("อัปเดตสถานะแล้ว", "success");
       refreshAllAdmin();
     }
 
@@ -433,12 +441,12 @@
       const tbody = document.getElementById("adminProductTable");
       tbody.innerHTML = products.map(p => `
         <tr>
-          <td><img src="${p.image}" width="50" height="50" class="rounded object-fit-cover" onerror="this.src='https://placehold.co/100x100?text=OTOP'"></td>
+          <td><img src="${p.image}" width="46" height="46" class="rounded object-fit-cover" onerror="this.src='https://placehold.co/100x100?text=OTOP'"></td>
           <td>
             <div class="fw-semibold">${p.name}</div>
             <small class="text-muted">${p.category} | ${p.community}</small>
           </td>
-          <td class="fw-bold text-success">฿${Number(p.price).toLocaleString()}</td>
+          <td class="fw-bold" style="color:#ee4d2d;">฿${Number(p.price).toLocaleString()}</td>
           <td>
             <span class="badge ${p.stock <= 5 ? 'bg-danger' : 'bg-secondary'}">${p.stock} ชิ้น</span>
           </td>
@@ -452,7 +460,7 @@
 
     function renderGalleryPreview() {
       const box = document.getElementById("galleryPreview");
-      box.innerHTML = currentGallery.map(src => `<img src="${src}" class="img-thumbnail" style="width:65px; height:65px; object-fit:cover;">`).join("");
+      box.innerHTML = currentGallery.map(src => `<img src="${src}" class="img-thumbnail" style="width:60px; height:60px; object-fit:cover;">`).join("");
     }
 
     document.getElementById("pImageFiles").addEventListener("change", async function(e) {
@@ -474,7 +482,7 @@
 
       const products = await getProducts();
       const editId = document.getElementById("editId").value;
-      const gallery = currentGallery.length > 0 ? currentGallery : ["https://placehold.co/600x400?text=OTOP+Product"];
+      const gallery = currentGallery.length > 0 ? currentGallery : ["https://placehold.co/600x600?text=OTOP"];
 
       const productData = {
         id: editId ? Number(editId) : Date.now(),
@@ -500,7 +508,7 @@
       await saveProducts(products);
       resetForm();
       saveBtn.disabled = false;
-      showToast("บันทึกข้อมูลสินค้าขึ้น Cloud เรียบร้อยแล้ว!", "success");
+      showToast("บันทึกสินค้าเรียบร้อยแล้ว", "success");
       refreshAllAdmin();
     });
 
@@ -519,7 +527,7 @@
       currentGallery = (product.gallery && product.gallery.length > 0) ? [...product.gallery] : [product.image];
       renderGalleryPreview();
 
-      document.getElementById("formTitle").textContent = "✏️ แก้ไขข้อมูลสินค้า";
+      document.getElementById("formTitle").textContent = "✏️ แก้ไขสินค้า";
       document.getElementById("saveBtn").textContent = "อัปเดตสินค้า";
       document.getElementById("cancelEditBtn").classList.remove("d-none");
     }
@@ -538,14 +546,14 @@
       if (!confirm("ต้องการลบสินค้านี้ใช่หรือไม่?")) return;
       const products = await getProducts();
       await saveProducts(products.filter(p => p.id !== id));
-      showToast("ลบสินค้าเรียบร้อยแล้ว", "info");
+      showToast("ลบสินค้าแล้ว", "info");
       refreshAllAdmin();
     }
 
     function renderUsersTable(users, orders) {
       const tbody = document.getElementById("adminUsersTable");
       if (users.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">ยังไม่มีสมาชิกสมัครเข้ามา</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center text-muted py-4">ยังไม่มีสมาชิก</td></tr>`;
         return;
       }
       tbody.innerHTML = users.map(u => {
@@ -557,7 +565,7 @@
           <tr>
             <td class="fw-semibold">${u.name}</td>
             <td><div>${u.email}</div><small class="text-muted">${u.phone}</small></td>
-            <td class="fw-bold text-success">฿${userSpend.toLocaleString()}</td>
+            <td class="fw-bold" style="color:#ee4d2d;">฿${userSpend.toLocaleString()}</td>
             <td><span class="badge ${isSuspended ? 'bg-danger' : 'bg-success'}">${isSuspended ? 'ถูกระงับ' : 'ปกติ'}</span></td>
             <td class="text-end">
               <button class="btn btn-sm ${isSuspended ? 'btn-outline-success' : 'btn-outline-danger'}" onclick="toggleUserStatus(${u.id})">
@@ -575,7 +583,7 @@
       if (idx === -1) return;
       users[idx].status = users[idx].status === "suspended" ? "active" : "suspended";
       await saveUsers(users);
-      showToast("อัปเดตสถานะบัญชีสมาชิกแล้ว", "info");
+      showToast("อัปเดตสถานะสมาชิกแล้ว", "info");
       refreshAllAdmin();
     }
 
@@ -584,10 +592,11 @@
       const settings = await getShopSettings();
       settings.promptpayId = document.getElementById("setPromptPay").value.trim();
       settings.accountName = document.getElementById("setAccountName").value.trim();
+      settings.shippingFee = Number(document.getElementById("setShippingFee").value);
       settings.lineUrl = document.getElementById("setLineUrl").value.trim();
       settings.phone = document.getElementById("setPhone").value.trim();
       await saveShopSettings(settings);
-      showToast("บันทึกการตั้งค่าร้านค้าเรียบร้อยแล้ว!", "success");
+      showToast("บันทึกการตั้งค่าแล้ว", "success");
     });
 
     document.getElementById("adminPassForm").addEventListener("submit", async function(e) {
@@ -597,7 +606,7 @@
       settings.adminHash = await hashPassword(newPass);
       await saveShopSettings(settings);
       document.getElementById("adminPassForm").reset();
-      showToast("เปลี่ยนรหัสผ่านแอดมินสำเร็จ!", "success");
+      showToast("เปลี่ยนรหัสผ่านแอดมินสำเร็จ", "success");
     });
 
     async function resetDefaultData() {
@@ -630,7 +639,7 @@
           if (data.products) await saveProducts(data.products);
           if (data.orders) await saveOrders(data.orders);
           if (data.users) await saveUsers(data.users);
-          showToast("กู้คืนข้อมูลขึ้น Cloud สำเร็จ!", "success");
+          showToast("กู้คืนข้อมูลขึ้น Cloud สำเร็จ", "success");
           refreshAllAdmin();
         } catch (err) {
           showToast("ไฟล์ข้อมูลไม่ถูกต้อง", "danger");
