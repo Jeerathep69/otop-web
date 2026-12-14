@@ -99,7 +99,7 @@ function showToast(message, type = "success") {
     document.body.appendChild(container);
   }
   const bgMap = {
-    success: "bg-dark text-white",
+    success: "bg-success text-white",
     danger: "bg-danger text-white",
     warning: "bg-warning text-dark",
     info: "bg-dark text-white"
@@ -353,7 +353,7 @@ function renderUserNavbar() {
   if (user) {
     authSlot.innerHTML = `
       <div class="dropdown">
-        <button class="btn btn-light btn-sm dropdown-toggle fw-semibold rounded-pill px-3" type="button" data-bs-toggle="dropdown">
+        <button class="btn btn-light btn-sm dropdown-toggle fw-semibold rounded-pill px-3 text-success" type="button" data-bs-toggle="dropdown">
           👤 ${user.name.split(" ")[0]}
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
@@ -376,7 +376,7 @@ function renderUserNavbar() {
   }
 }
 
-// --- แถบเมนูล่างสำหรับมือถือสไตล์ Shopee + ปุ่มแชทร้านค้า ---
+// --- แถบเมนูล่างสำหรับมือถือ + ปุ่มแชทร้านค้า (ธีมเขียวธรรมชาติ) ---
 async function renderShopeeChrome() {
   if (window.location.pathname.includes("admin.html")) return;
   const settings = await getShopSettings();
@@ -389,7 +389,7 @@ async function renderShopeeChrome() {
   chatBtn.innerHTML = `
     <div class="dropdown dropup">
       <button class="btn text-white rounded-3 shadow d-flex align-items-center gap-1 px-3 py-2 fw-semibold"
-        style="background-color:#ee4d2d;" data-bs-toggle="dropdown">
+        style="background-color:#2d6a4f;" data-bs-toggle="dropdown">
         💬 <span class="d-none d-sm-inline">แชท</span>
       </button>
       <ul class="dropdown-menu dropdown-menu-end shadow border-0 mb-2">
@@ -407,20 +407,20 @@ async function renderShopeeChrome() {
   mobileNav.style.zIndex = "995";
   mobileNav.innerHTML = `
     <div class="d-flex justify-content-around text-center small">
-      <a href="index.html" class="text-decoration-none ${path.endsWith('index.html') || path.endsWith('/') ? 'text-danger fw-bold' : 'text-secondary'}">
+      <a href="index.html" class="text-decoration-none ${path.endsWith('index.html') || path.endsWith('/') ? 'text-success fw-bold' : 'text-secondary'}">
         <div style="font-size:18px;">🏠</div>
         <div style="font-size:11px;">หน้าแรก</div>
       </a>
-      <a href="cart.html" class="text-decoration-none position-relative ${path.includes('cart.html') && !window.location.search.includes('track') ? 'text-danger fw-bold' : 'text-secondary'}">
+      <a href="cart.html" class="text-decoration-none position-relative ${path.includes('cart.html') && !window.location.search.includes('track') ? 'text-success fw-bold' : 'text-secondary'}">
         <div style="font-size:18px;">🛒</div>
         <div style="font-size:11px;">รถเข็น</div>
-        <span class="badge rounded-pill bg-danger cart-badge-count position-absolute top-0 start-50 translate-middle-x" style="font-size:9px; display:none;">0</span>
+        <span class="badge rounded-pill bg-success cart-badge-count position-absolute top-0 start-50 translate-middle-x" style="font-size:9px; display:none;">0</span>
       </a>
-      <a href="cart.html?tab=track" class="text-decoration-none ${window.location.search.includes('track') ? 'text-danger fw-bold' : 'text-secondary'}">
+      <a href="cart.html?tab=track" class="text-decoration-none ${window.location.search.includes('track') ? 'text-success fw-bold' : 'text-secondary'}">
         <div style="font-size:18px;">🚚</div>
         <div style="font-size:11px;">ติดตามพัสดุ</div>
       </a>
-      <a href="${user ? 'profile.html' : 'auth.html'}" class="text-decoration-none ${path.includes('profile.html') || path.includes('auth.html') ? 'text-danger fw-bold' : 'text-secondary'}">
+      <a href="${user ? 'profile.html' : 'auth.html'}" class="text-decoration-none ${path.includes('profile.html') || path.includes('auth.html') ? 'text-success fw-bold' : 'text-secondary'}">
         <div style="font-size:18px;">👤</div>
         <div style="font-size:11px;">ฉัน</div>
       </a>
