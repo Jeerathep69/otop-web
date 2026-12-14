@@ -104,6 +104,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="app.js"></script>
   <script>
+    const redirectTarget = new URLSearchParams(window.location.search).get("redirect") || "index.html";
     const savedId = localStorage.getItem("otop_remember_id");
     if (savedId) document.getElementById("loginIdentifier").value = savedId;
 
@@ -152,7 +153,7 @@
       await saveUsers(users);
       setCurrentUser(newUser);
       showToast(`ยินดีต้อนรับคุณ ${newUser.name}!`, "success");
-      setTimeout(() => { window.location.href = "index.html"; }, 700);
+      setTimeout(() => { window.location.href = redirectTarget; }, 700);
     });
 
     document.getElementById("userLoginForm").addEventListener("submit", async function(e) {
@@ -174,7 +175,7 @@
 
       setCurrentUser(matched);
       showToast(`ยินดีต้อนรับคุณ ${matched.name}!`, "success");
-      setTimeout(() => { window.location.href = "index.html"; }, 600);
+      setTimeout(() => { window.location.href = redirectTarget; }, 600);
     });
 
     document.getElementById("forgotPasswordForm").addEventListener("submit", async function(e) {
@@ -212,7 +213,7 @@
         await saveUsers(users);
       }
       setCurrentUser(demo);
-      window.location.href = "index.html";
+      window.location.href = redirectTarget;
     }
   </script>
 </body>

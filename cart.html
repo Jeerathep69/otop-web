@@ -48,6 +48,13 @@
       <div class="col-lg-5">
         <div class="bg-white rounded shadow-sm p-3 p-md-4">
           <h5 class="fw-bold mb-3">📍 ที่อยู่ในการจัดส่ง & ชำระเงิน</h5>
+
+          <!-- แจ้งเตือนกรณีที่ยังไม่ได้เข้าสู่ระบบ -->
+          <div id="loginWarningAlert" class="alert alert-warning d-flex justify-content-between align-items-center py-2 px-3 small d-none">
+            <span>⚠️ กรุณาเข้าสู่ระบบก่อนสั่งซื้อสินค้า</span>
+            <a href="auth.html?redirect=cart.html" class="btn btn-success btn-sm fw-medium text-nowrap ms-2">เข้าสู่ระบบ</a>
+          </div>
+
           <form id="checkoutForm">
             <div class="mb-2">
               <label class="form-label small">ชื่อ-นามสกุล ผู้รับ</label>
@@ -246,6 +253,17 @@
 
     document.getElementById("checkoutForm").addEventListener("submit", async function(e) {
       e.preventDefault();
+
+      // ตรวจสอบการเข้าสู่ระบบก่อนสั่งซื้อสินค้า
+      const currentUser = getCurrentUser();
+      if (!currentUser) {
+        showToast("⚠️ กรุณาเข้าสู่ระบบก่อนทำการสั่งซื้อสินค้า", "warning");
+        setTimeout(() => {
+          window.location.href = "auth.html?redirect=cart.html";
+        }, 1200);
+        return;
+      }
+
       const cart = getCart();
       if (cart.length === 0) return;
 
@@ -281,11 +299,10 @@
       }
 
       const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-      const currentUser = getCurrentUser();
 
       const newOrder = {
         orderId,
-        userId: currentUser ? currentUser.id : null,
+        userId: currentUser.id,
         date: new Date().toLocaleString("th-TH"),
         customerName: document.getElementById("custName").value.trim(),
         customerPhone: document.getElementById("custPhone").value.trim(),
@@ -365,6 +382,8 @@
       document.getElementById("custPhone").value = currentUser.phone;
       document.getElementById("custAddress").value = currentUser.address;
       document.getElementById("trackInput").value = currentUser.phone;
+    } else {
+      document.getElementById("loginWarningAlert").classList.remove("d-none");
     }
 
     const urlParams = new URLSearchParams(window.location.search);
